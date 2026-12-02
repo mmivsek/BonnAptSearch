@@ -30,7 +30,8 @@ TARGETS = {
     "koeln_deutz": ("Köln Messe/Deutz", {"Köln Messe/Deutz Bf", "Köln Messe/Deutz"}),
     "duesseldorf": ("Düsseldorf Hbf", {"Düsseldorf Hbf"}),
     "airport": ("Köln/Bonn Flughafen", {"Köln/Bonn Flughafen"}),
-    "bonn": ("Bonn Hbf", {"Bonn Hbf"}),
+    # Hbf (left bank) or Beuel (right bank: RE8/RB27 from Köln-Porz, Troisdorf)
+    "bonn": ("Bonn Hbf / Beuel", {"Bonn Hbf", "Bonn-Beuel", "Bonn Beuel Bf"}),
 }
 RAIL_TYPES = {"0", "1", "2"} | {str(t) for t in range(100, 120)} | {str(t) for t in range(400, 420)}
 
@@ -96,6 +97,15 @@ def process(feed):
     def parent(sid):
         return stops[sid].get("parent_station") or sid
 
+    # Parent stations often carry clumsy names ("Köln Ehrenfeld Bf Ehrenfeld") while a
+    # platform has the plain one ("Köln-Ehrenfeld"): use the shortest name of the group.
+    short = {}
+    for sid, r in stops.items():
+        p = parent(sid)
+        n = r["stop_name"].strip()
+        if n and (p not in short or len(n) < len(short[p])):
+            short[p] = n
+
     local, target_of = {}, {}
     for sid, r in stops.items():
         p = parent(sid)
@@ -105,7 +115,7 @@ def process(feed):
         pr = stops[p]
         lat, lon = float(pr["stop_lat"]), float(pr["stop_lon"])
         if BBOX[0] <= lat <= BBOX[2] and BBOX[1] <= lon <= BBOX[3]:
-            local[p] = (pr["stop_name"], lat, lon)  # targets in the area (Köln Hbf, Bonn Hbf) are stations too
+            local[p] = (short.get(p, pr["stop_name"]), lat, lon)  # targets in the area (Köln Hbf, Bonn Hbf) are stations too
 
     routes = {r["route_id"]: r for r in rows("routes.txt")}
     trips = list(rows("trips.txt"))

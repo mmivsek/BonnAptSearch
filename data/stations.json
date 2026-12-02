@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T09:51Z",
+ "generated": "2026-12-02T09:52Z",
  "sample_days": [
   "2026-12-22"
  ],
@@ -223,8 +223,8 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
-     "trips_per_day": 105,
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 182,
      "fastest_min": 19,
      "lines": [
       "IC 35",
@@ -238,37 +238,41 @@
       "ICE 91",
       "NJ",
       "RB26",
+      "RB27",
       "RB48",
-      "RE5"
+      "RE5",
+      "RE8",
+      "S12",
+      "S19"
      ],
-     "first": "03:56",
+     "first": "03:51",
      "last": "27:49",
      "sat": {
-      "trips": 86,
+      "trips": 145,
       "last": "27:49"
      },
      "sun": {
-      "trips": 89,
+      "trips": 148,
       "last": "27:49"
      },
      "back": {
       "wd": {
-       "trips": 107,
+       "trips": 183,
        "last": "30:09",
        "fastest": 20
       },
       "fri": {
-       "trips": 87,
+       "trips": 145,
        "last": "30:09",
        "fastest": 20
       },
       "sat": {
-       "trips": 88,
+       "trips": 146,
        "last": "30:09",
        "fastest": 20
       },
       "sun": {
-       "trips": 87,
+       "trips": 146,
        "last": "30:09",
        "fastest": 20
       }
@@ -442,42 +446,46 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
-     "trips_per_day": 74,
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 151,
      "fastest_min": 23,
      "lines": [
       "RB26",
+      "RB27",
       "RB48",
-      "RE5"
+      "RE5",
+      "RE8",
+      "S12",
+      "S19"
      ],
-     "first": "03:56",
+     "first": "03:51",
      "last": "26:56",
      "sat": {
-      "trips": 59,
+      "trips": 118,
       "last": "26:56"
      },
      "sun": {
-      "trips": 58,
+      "trips": 117,
       "last": "26:56"
      },
      "back": {
       "wd": {
-       "trips": 75,
+       "trips": 151,
        "last": "26:33",
        "fastest": 24
       },
       "fri": {
-       "trips": 59,
+       "trips": 117,
        "last": "26:33",
        "fastest": 24
       },
       "sat": {
-       "trips": 59,
+       "trips": 117,
        "last": "26:33",
        "fastest": 24
       },
       "sun": {
-       "trips": 58,
+       "trips": 116,
        "last": "26:33",
        "fastest": 24
       }
@@ -668,44 +676,48 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
-     "trips_per_day": 73,
-     "fastest_min": 29,
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 150,
+     "fastest_min": 25,
      "lines": [
       "RB26",
+      "RB27",
       "RB48",
-      "RE5"
+      "RE5",
+      "RE8",
+      "S12",
+      "S19"
      ],
      "first": "03:50",
      "last": "26:50",
      "sat": {
-      "trips": 52,
+      "trips": 111,
       "last": "26:50"
      },
      "sun": {
-      "trips": 52,
+      "trips": 111,
       "last": "26:50"
      },
      "back": {
       "wd": {
-       "trips": 75,
+       "trips": 151,
        "last": "26:33",
-       "fastest": 30
+       "fastest": 24
       },
       "fri": {
-       "trips": 57,
+       "trips": 115,
        "last": "26:33",
-       "fastest": 30
+       "fastest": 25
       },
       "sat": {
-       "trips": 57,
+       "trips": 115,
        "last": "26:33",
-       "fastest": 30
+       "fastest": 25
       },
       "sun": {
-       "trips": 58,
+       "trips": 116,
        "last": "26:33",
-       "fastest": 30
+       "fastest": 25
       }
      }
     }
@@ -878,44 +890,48 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
-     "trips_per_day": 73,
-     "fastest_min": 29,
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 150,
+     "fastest_min": 25,
      "lines": [
       "RB26",
+      "RB27",
       "RB48",
-      "RE5"
+      "RE5",
+      "RE8",
+      "S12",
+      "S19"
      ],
      "first": "03:50",
      "last": "26:50",
      "sat": {
-      "trips": 52,
+      "trips": 111,
       "last": "26:50"
      },
      "sun": {
-      "trips": 52,
+      "trips": 111,
       "last": "26:50"
      },
      "back": {
       "wd": {
-       "trips": 75,
+       "trips": 151,
        "last": "26:33",
-       "fastest": 30
+       "fastest": 24
       },
       "fri": {
-       "trips": 57,
+       "trips": 115,
        "last": "26:33",
-       "fastest": 30
+       "fastest": 25
       },
       "sat": {
-       "trips": 57,
+       "trips": 115,
        "last": "26:33",
-       "fastest": 30
+       "fastest": 25
       },
       "sun": {
-       "trips": 58,
+       "trips": 116,
        "last": "26:33",
-       "fastest": 30
+       "fastest": 25
       }
      }
     }
@@ -1102,6 +1118,47 @@
        "fastest": 18
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 37,
+     "fastest_min": 40,
+     "lines": [
+      "S12",
+      "S19"
+     ],
+     "first": "04:18",
+     "last": "24:08",
+     "sat": {
+      "trips": 20,
+      "last": "24:08"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "24:08"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:00",
+       "fastest": 41
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 41
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 41
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 41
+      }
+     }
     }
    },
    "departures_per_day_regional": 515,
@@ -1281,11 +1338,52 @@
        "fastest": 18
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 37,
+     "fastest_min": 40,
+     "lines": [
+      "S12",
+      "S19"
+     ],
+     "first": "04:18",
+     "last": "24:08",
+     "sat": {
+      "trips": 20,
+      "last": "24:08"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "24:08"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:00",
+       "fastest": 41
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 41
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 41
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 41
+      }
+     }
     }
    }
   },
   {
-   "name": "Köln Ehrenfeld Ehrenfeld",
+   "name": "Köln Ehrenfeld",
    "lat": 50.951527,
    "lon": 6.91727,
    "departures_per_day": 432,
@@ -1469,6 +1567,49 @@
        "trips": 66,
        "last": "24:09",
        "fastest": 20
+      }
+     }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 76,
+     "fastest_min": 37,
+     "lines": [
+      "RB27",
+      "RE8",
+      "S12",
+      "S19"
+     ],
+     "first": "04:14",
+     "last": "24:29",
+     "sat": {
+      "trips": 57,
+      "last": "24:29"
+     },
+     "sun": {
+      "trips": 57,
+      "last": "24:29"
+     },
+     "back": {
+      "wd": {
+       "trips": 74,
+       "last": "23:48",
+       "fastest": 39
+      },
+      "fri": {
+       "trips": 55,
+       "last": "24:48",
+       "fastest": 41
+      },
+      "sat": {
+       "trips": 56,
+       "last": "24:48",
+       "fastest": 41
+      },
+      "sun": {
+       "trips": 54,
+       "last": "23:48",
+       "fastest": 41
       }
      }
     }
@@ -1656,11 +1797,54 @@
        "fastest": 20
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 76,
+     "fastest_min": 37,
+     "lines": [
+      "RB27",
+      "RE8",
+      "S12",
+      "S19"
+     ],
+     "first": "04:14",
+     "last": "24:29",
+     "sat": {
+      "trips": 57,
+      "last": "24:29"
+     },
+     "sun": {
+      "trips": 57,
+      "last": "24:29"
+     },
+     "back": {
+      "wd": {
+       "trips": 74,
+       "last": "23:48",
+       "fastest": 39
+      },
+      "fri": {
+       "trips": 55,
+       "last": "24:48",
+       "fastest": 41
+      },
+      "sat": {
+       "trips": 56,
+       "last": "24:48",
+       "fastest": 41
+      },
+      "sun": {
+       "trips": 54,
+       "last": "23:48",
+       "fastest": 41
+      }
+     }
     }
    }
   },
   {
-   "name": "Köln Mülheim Mülheim",
+   "name": "Köln Mülheim",
    "lat": 50.957977,
    "lon": 7.013291,
    "departures_per_day": 398,
@@ -1844,7 +2028,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 47,
      "fastest_min": 35,
      "lines": [
@@ -2066,7 +2250,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 47,
      "fastest_min": 35,
      "lines": [
@@ -2246,6 +2430,49 @@
        "fastest": 8
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 77,
+     "fastest_min": 8,
+     "lines": [
+      "RB27",
+      "RE8",
+      "S12",
+      "S19"
+     ],
+     "first": "04:18",
+     "last": "25:01",
+     "sat": {
+      "trips": 59,
+      "last": "25:01"
+     },
+     "sun": {
+      "trips": 59,
+      "last": "25:01"
+     },
+     "back": {
+      "wd": {
+       "trips": 76,
+       "last": "24:48",
+       "fastest": 6
+      },
+      "fri": {
+       "trips": 58,
+       "last": "24:48",
+       "fastest": 6
+      },
+      "sat": {
+       "trips": 58,
+       "last": "24:48",
+       "fastest": 6
+      },
+      "sun": {
+       "trips": 58,
+       "last": "24:48",
+       "fastest": 6
+      }
+     }
     }
    },
    "departures_per_day_regional": 326,
@@ -2382,11 +2609,54 @@
        "fastest": 8
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 77,
+     "fastest_min": 8,
+     "lines": [
+      "RB27",
+      "RE8",
+      "S12",
+      "S19"
+     ],
+     "first": "04:18",
+     "last": "25:01",
+     "sat": {
+      "trips": 59,
+      "last": "25:01"
+     },
+     "sun": {
+      "trips": 59,
+      "last": "25:01"
+     },
+     "back": {
+      "wd": {
+       "trips": 76,
+       "last": "24:48",
+       "fastest": 6
+      },
+      "fri": {
+       "trips": 58,
+       "last": "24:48",
+       "fastest": 6
+      },
+      "sat": {
+       "trips": 58,
+       "last": "24:48",
+       "fastest": 6
+      },
+      "sun": {
+       "trips": 58,
+       "last": "24:48",
+       "fastest": 6
+      }
+     }
     }
    }
   },
   {
-   "name": "Köln Kalk Trimbornstr.",
+   "name": "Köln Trimbornstr",
    "lat": 50.935436,
    "lon": 6.99775,
    "departures_per_day": 326,
@@ -2519,6 +2789,47 @@
        "fastest": 10
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 38,
+     "fastest_min": 32,
+     "lines": [
+      "S12",
+      "S19"
+     ],
+     "first": "03:56",
+     "last": "24:16",
+     "sat": {
+      "trips": 20,
+      "last": "24:16"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "24:16"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:00",
+       "fastest": 33
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 33
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 33
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 33
+      }
+     }
     }
    },
    "departures_per_day_regional": 326,
@@ -2649,6 +2960,47 @@
        "trips": 48,
        "last": "23:53",
        "fastest": 10
+      }
+     }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 38,
+     "fastest_min": 32,
+     "lines": [
+      "S12",
+      "S19"
+     ],
+     "first": "03:56",
+     "last": "24:16",
+     "sat": {
+      "trips": 20,
+      "last": "24:16"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "24:16"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:00",
+       "fastest": 33
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 33
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 33
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 33
       }
      }
     }
@@ -3039,7 +3391,7 @@
    }
   },
   {
-   "name": "Troisdorf Spich",
+   "name": "Spich",
    "lat": 50.826717,
    "lon": 7.1149,
    "departures_per_day": 248,
@@ -3169,6 +3521,47 @@
        "fastest": 7
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 38,
+     "fastest_min": 14,
+     "lines": [
+      "S12",
+      "S19"
+     ],
+     "first": "04:11",
+     "last": "24:34",
+     "sat": {
+      "trips": 20,
+      "last": "24:34"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "24:34"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:00",
+       "fastest": 14
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 14
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 14
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 14
+      }
+     }
     }
    },
    "departures_per_day_regional": 248,
@@ -3298,11 +3691,52 @@
        "fastest": 7
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 38,
+     "fastest_min": 14,
+     "lines": [
+      "S12",
+      "S19"
+     ],
+     "first": "04:11",
+     "last": "24:34",
+     "sat": {
+      "trips": 20,
+      "last": "24:34"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "24:34"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:00",
+       "fastest": 14
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 14
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 14
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 14
+      }
+     }
     }
    }
   },
   {
-   "name": "Köln Wahn S-Bahn",
+   "name": "Porz-Wahn",
    "lat": 50.858124,
    "lon": 7.079254,
    "departures_per_day": 248,
@@ -3432,6 +3866,47 @@
        "fastest": 3
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 38,
+     "fastest_min": 18,
+     "lines": [
+      "S12",
+      "S19"
+     ],
+     "first": "04:07",
+     "last": "24:30",
+     "sat": {
+      "trips": 20,
+      "last": "24:30"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "24:30"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:00",
+       "fastest": 18
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 18
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 18
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 18
+      }
+     }
     }
    },
    "departures_per_day_regional": 248,
@@ -3559,6 +4034,47 @@
        "trips": 48,
        "last": "24:26",
        "fastest": 3
+      }
+     }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 38,
+     "fastest_min": 18,
+     "lines": [
+      "S12",
+      "S19"
+     ],
+     "first": "04:07",
+     "last": "24:30",
+     "sat": {
+      "trips": 20,
+      "last": "24:30"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "24:30"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:00",
+       "fastest": 18
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 18
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 18
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 18
       }
      }
     }
@@ -3749,7 +4265,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 74,
      "fastest_min": 16,
      "lines": [
@@ -3972,7 +4488,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 74,
      "fastest_min": 16,
      "lines": [
@@ -4349,7 +4865,7 @@
    }
   },
   {
-   "name": "Köln Buchforst S-Bahn",
+   "name": "Köln Buchforst",
    "lat": 50.95348,
    "lon": 7.004326,
    "departures_per_day": 236,
@@ -4614,7 +5130,7 @@
    }
   },
   {
-   "name": "Köln Nippes S-Bahn",
+   "name": "Köln Nippes",
    "lat": 50.958668,
    "lon": 6.941597,
    "departures_per_day": 219,
@@ -4879,7 +5395,7 @@
    }
   },
   {
-   "name": "Köln Müngersdorf Technologiepark S-Bahn",
+   "name": "Köln Müngersdorf Technologiepark",
    "lat": 50.94839,
    "lon": 6.888192,
    "departures_per_day": 218,
@@ -5007,6 +5523,47 @@
        "trips": 48,
        "last": "23:53",
        "fastest": 25
+      }
+     }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 35,
+     "fastest_min": 47,
+     "lines": [
+      "S12",
+      "S19"
+     ],
+     "first": "04:11",
+     "last": "24:01",
+     "sat": {
+      "trips": 20,
+      "last": "24:01"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "24:01"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:00",
+       "fastest": 48
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 48
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 48
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 48
       }
      }
     }
@@ -5138,11 +5695,52 @@
        "fastest": 25
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 35,
+     "fastest_min": 47,
+     "lines": [
+      "S12",
+      "S19"
+     ],
+     "first": "04:11",
+     "last": "24:01",
+     "sat": {
+      "trips": 20,
+      "last": "24:01"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "24:01"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:00",
+       "fastest": 48
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 48
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 48
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 48
+      }
+     }
     }
    }
   },
   {
-   "name": "Köln Lövenich Lövenich",
+   "name": "Lövenich",
    "lat": 50.942924,
    "lon": 6.834437,
    "departures_per_day": 216,
@@ -5272,6 +5870,47 @@
        "fastest": 28
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 35,
+     "fastest_min": 51,
+     "lines": [
+      "S12",
+      "S19"
+     ],
+     "first": "04:07",
+     "last": "23:57",
+     "sat": {
+      "trips": 20,
+      "last": "23:57"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "23:57"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:00",
+       "fastest": 51
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 51
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 51
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 51
+      }
+     }
     }
    },
    "departures_per_day_regional": 216,
@@ -5399,6 +6038,47 @@
        "trips": 48,
        "last": "23:53",
        "fastest": 28
+      }
+     }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 35,
+     "fastest_min": 51,
+     "lines": [
+      "S12",
+      "S19"
+     ],
+     "first": "04:07",
+     "last": "23:57",
+     "sat": {
+      "trips": 20,
+      "last": "23:57"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "23:57"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:00",
+       "fastest": 51
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 51
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 51
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 51
       }
      }
     }
@@ -5535,6 +6215,47 @@
        "fastest": 30
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 35,
+     "fastest_min": 53,
+     "lines": [
+      "S12",
+      "S19"
+     ],
+     "first": "04:05",
+     "last": "23:55",
+     "sat": {
+      "trips": 20,
+      "last": "23:55"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "23:55"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:00",
+       "fastest": 53
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 53
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 53
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 53
+      }
+     }
     }
    },
    "departures_per_day_regional": 216,
@@ -5662,6 +6383,47 @@
        "trips": 48,
        "last": "23:53",
        "fastest": 30
+      }
+     }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 35,
+     "fastest_min": 53,
+     "lines": [
+      "S12",
+      "S19"
+     ],
+     "first": "04:05",
+     "last": "23:55",
+     "sat": {
+      "trips": 20,
+      "last": "23:55"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "23:55"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:00",
+       "fastest": 53
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 53
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 53
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 53
       }
      }
     }
@@ -6463,7 +7225,7 @@
    }
   },
   {
-   "name": "Köln Volkhoven/Weiler Volkhovener Weg",
+   "name": "Köln Volkhovener Weg",
    "lat": 51.01425,
    "lon": 6.893231,
    "departures_per_day": 208,
@@ -6728,7 +7490,7 @@
    }
   },
   {
-   "name": "Köln Longerich S-Bahn",
+   "name": "Köln Longerich",
    "lat": 50.99773,
    "lon": 6.90155,
    "departures_per_day": 208,
@@ -6993,7 +7755,7 @@
    }
   },
   {
-   "name": "Köln Bilderstöckchen Geldernstr./Parkgürtel",
+   "name": "Köln Geldernstr./Parkgürtel",
    "lat": 50.968548,
    "lon": 6.941408,
    "departures_per_day": 208,
@@ -7258,7 +8020,7 @@
    }
   },
   {
-   "name": "Köln Gremberghoven Frankfurter Str.",
+   "name": "Köln Frankfurter Straße",
    "lat": 50.915222,
    "lon": 7.051254,
    "departures_per_day": 208,
@@ -7386,6 +8148,46 @@
        "trips": 48,
        "last": "23:53",
        "fastest": 5
+      }
+     }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 21,
+     "fastest_min": 28,
+     "lines": [
+      "S19"
+     ],
+     "first": "04:30",
+     "last": "24:20",
+     "sat": {
+      "trips": 20,
+      "last": "24:20"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "24:20"
+     },
+     "back": {
+      "wd": {
+       "trips": 21,
+       "last": "23:00",
+       "fastest": 28
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 28
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 28
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 28
       }
      }
     }
@@ -7517,11 +8319,51 @@
        "fastest": 5
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 21,
+     "fastest_min": 28,
+     "lines": [
+      "S19"
+     ],
+     "first": "04:30",
+     "last": "24:20",
+     "sat": {
+      "trips": 20,
+      "last": "24:20"
+     },
+     "sun": {
+      "trips": 20,
+      "last": "24:20"
+     },
+     "back": {
+      "wd": {
+       "trips": 21,
+       "last": "23:00",
+       "fastest": 28
+      },
+      "fri": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 28
+      },
+      "sat": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 28
+      },
+      "sun": {
+       "trips": 20,
+       "last": "23:00",
+       "fastest": 28
+      }
+     }
     }
    }
   },
   {
-   "name": "Flughafen Köln/Bonn",
+   "name": "Köln/Bonn Flughafen",
    "lat": 50.878902,
    "lon": 7.119292,
    "departures_per_day": 205,
@@ -7670,42 +8512,44 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
-     "trips_per_day": 7,
-     "fastest_min": 47,
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 48,
+     "fastest_min": 18,
      "lines": [
-      "RB26"
+      "RB26",
+      "RB27",
+      "S19"
      ],
      "first": "03:38",
      "last": "26:38",
      "sat": {
-      "trips": 9,
+      "trips": 50,
       "last": "26:38"
      },
      "sun": {
-      "trips": 9,
+      "trips": 50,
       "last": "26:38"
      },
      "back": {
       "wd": {
-       "trips": 7,
+       "trips": 48,
        "last": "26:33",
-       "fastest": 46
+       "fastest": 18
       },
       "fri": {
-       "trips": 9,
+       "trips": 50,
        "last": "26:33",
-       "fastest": 46
+       "fastest": 20
       },
       "sat": {
-       "trips": 9,
+       "trips": 50,
        "last": "26:33",
-       "fastest": 46
+       "fastest": 20
       },
       "sun": {
-       "trips": 9,
+       "trips": 50,
        "last": "26:33",
-       "fastest": 46
+       "fastest": 20
       }
      }
     }
@@ -7849,49 +8693,51 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
-     "trips_per_day": 7,
-     "fastest_min": 47,
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 48,
+     "fastest_min": 18,
      "lines": [
-      "RB26"
+      "RB26",
+      "RB27",
+      "S19"
      ],
      "first": "03:38",
      "last": "26:38",
      "sat": {
-      "trips": 9,
+      "trips": 50,
       "last": "26:38"
      },
      "sun": {
-      "trips": 9,
+      "trips": 50,
       "last": "26:38"
      },
      "back": {
       "wd": {
-       "trips": 7,
+       "trips": 48,
        "last": "26:33",
-       "fastest": 46
+       "fastest": 18
       },
       "fri": {
-       "trips": 9,
+       "trips": 50,
        "last": "26:33",
-       "fastest": 46
+       "fastest": 20
       },
       "sat": {
-       "trips": 9,
+       "trips": 50,
        "last": "26:33",
-       "fastest": 46
+       "fastest": 20
       },
       "sun": {
-       "trips": 9,
+       "trips": 50,
        "last": "26:33",
-       "fastest": 46
+       "fastest": 20
       }
      }
     }
    }
   },
   {
-   "name": "Wiesdorf Leverkusen Mitte",
+   "name": "Leverkusen Mitte",
    "lat": 51.031498,
    "lon": 6.991642,
    "departures_per_day": 198,
@@ -8068,7 +8914,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 17,
      "fastest_min": 42,
      "lines": [
@@ -8282,7 +9128,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 17,
      "fastest_min": 42,
      "lines": [
@@ -8462,7 +9308,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 56,
      "fastest_min": 24,
      "lines": [
@@ -8638,7 +9484,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 56,
      "fastest_min": 24,
      "lines": [
@@ -8778,7 +9624,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 44,
      "fastest_min": 41,
      "lines": [
@@ -8912,7 +9758,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 44,
      "fastest_min": 41,
      "lines": [
@@ -8954,7 +9800,7 @@
    }
   },
   {
-   "name": "Köln Worringen S-Bahn",
+   "name": "Köln Worringen",
    "lat": 51.05238,
    "lon": 6.851702,
    "departures_per_day": 163,
@@ -9219,7 +10065,7 @@
    }
   },
   {
-   "name": "Hürth Kalscheuren",
+   "name": "Hürth-Kalscheuren",
    "lat": 50.87566,
    "lon": 6.910209,
    "departures_per_day": 161,
@@ -9355,7 +10201,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 56,
      "fastest_min": 17,
      "lines": [
@@ -9529,7 +10375,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 56,
      "fastest_min": 17,
      "lines": [
@@ -9572,7 +10418,7 @@
    }
   },
   {
-   "name": "Köln Porz Porz",
+   "name": "Porz(Rhein)",
    "lat": 50.8829,
    "lon": 7.06472,
    "departures_per_day": 156,
@@ -9660,6 +10506,47 @@
        "trips": 70,
        "last": "24:07",
        "fastest": 6
+      }
+     }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 36,
+     "fastest_min": 19,
+     "lines": [
+      "RE8",
+      "S12"
+     ],
+     "first": "04:04",
+     "last": "24:13",
+     "sat": {
+      "trips": 18,
+      "last": "24:13"
+     },
+     "sun": {
+      "trips": 18,
+      "last": "24:13"
+     },
+     "back": {
+      "wd": {
+       "trips": 35,
+       "last": "23:21",
+       "fastest": 16
+      },
+      "fri": {
+       "trips": 17,
+       "last": "23:21",
+       "fastest": 16
+      },
+      "sat": {
+       "trips": 17,
+       "last": "23:21",
+       "fastest": 16
+      },
+      "sun": {
+       "trips": 17,
+       "last": "23:21",
+       "fastest": 16
       }
      }
     }
@@ -9751,11 +10638,52 @@
        "fastest": 6
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 36,
+     "fastest_min": 19,
+     "lines": [
+      "RE8",
+      "S12"
+     ],
+     "first": "04:04",
+     "last": "24:13",
+     "sat": {
+      "trips": 18,
+      "last": "24:13"
+     },
+     "sun": {
+      "trips": 18,
+      "last": "24:13"
+     },
+     "back": {
+      "wd": {
+       "trips": 35,
+       "last": "23:21",
+       "fastest": 16
+      },
+      "fri": {
+       "trips": 17,
+       "last": "23:21",
+       "fastest": 16
+      },
+      "sat": {
+       "trips": 17,
+       "last": "23:21",
+       "fastest": 16
+      },
+      "sun": {
+       "trips": 17,
+       "last": "23:21",
+       "fastest": 16
+      }
+     }
     }
    }
   },
   {
-   "name": "Bonn Gronau Un Campus",
+   "name": "Bonn UN Campus",
    "lat": 50.71453,
    "lon": 7.11799,
    "departures_per_day": 156,
@@ -9931,7 +10859,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 78,
      "fastest_min": 3,
      "lines": [
@@ -10147,7 +11075,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 78,
      "fastest_min": 3,
      "lines": [
@@ -10368,7 +11296,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 78,
      "fastest_min": 7,
      "lines": [
@@ -10584,7 +11512,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 78,
      "fastest_min": 7,
      "lines": [
@@ -10804,7 +11732,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 74,
      "fastest_min": 9,
      "lines": [
@@ -11018,7 +11946,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 74,
      "fastest_min": 9,
      "lines": [
@@ -11062,7 +11990,7 @@
    }
   },
   {
-   "name": "Köln Holweide S-Bahn",
+   "name": "Köln Holweide",
    "lat": 50.97627,
    "lon": 7.041238,
    "departures_per_day": 119,
@@ -11319,7 +12247,7 @@
    }
   },
   {
-   "name": "Köln Dellbrück S-Bahn",
+   "name": "Köln Dellbrück",
    "lat": 50.981438,
    "lon": 7.070119,
    "departures_per_day": 119,
@@ -11576,7 +12504,7 @@
    }
   },
   {
-   "name": "Köln Stammheim S-Bahn",
+   "name": "Köln Stammheim",
    "lat": 50.990067,
    "lon": 7.002098,
    "departures_per_day": 118,
@@ -11833,7 +12761,7 @@
    }
   },
   {
-   "name": "Leverkusen Wiesdorf Chempark S-Bahn",
+   "name": "Leverkusen Chempark",
    "lat": 51.01141,
    "lon": 6.996672,
    "departures_per_day": 118,
@@ -12090,7 +13018,7 @@
    }
   },
   {
-   "name": "Leverkusen Küppersteg",
+   "name": "Leverkusen-Küppersteg",
    "lat": 51.045815,
    "lon": 6.988093,
    "departures_per_day": 118,
@@ -12347,7 +13275,7 @@
    }
   },
   {
-   "name": "Leverkusen Rheindorf",
+   "name": "Leverkusen-Rheindorf",
    "lat": 51.064247,
    "lon": 6.963435,
    "departures_per_day": 118,
@@ -12604,7 +13532,7 @@
    }
   },
   {
-   "name": "Bergisch Gladbach Duckterath",
+   "name": "Duckterath",
    "lat": 50.984802,
    "lon": 7.103482,
    "departures_per_day": 118,
@@ -12861,7 +13789,7 @@
    }
   },
   {
-   "name": "Köln Gremberghoven Steinstr. S-Bahn",
+   "name": "Köln Steinstraße",
    "lat": 50.895554,
    "lon": 7.057165,
    "departures_per_day": 118,
@@ -12948,6 +13876,31 @@
        "fastest": 8
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 17,
+     "fastest_min": 26,
+     "lines": [
+      "S12"
+     ],
+     "first": "04:02",
+     "last": "20:02",
+     "sat": {
+      "trips": 0,
+      "last": null
+     },
+     "sun": {
+      "trips": 0,
+      "last": null
+     },
+     "back": {
+      "wd": {
+       "trips": 16,
+       "last": "20:30",
+       "fastest": 24
+      }
+     }
     }
    },
    "departures_per_day_regional": 118,
@@ -13034,11 +13987,36 @@
        "fastest": 8
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 17,
+     "fastest_min": 26,
+     "lines": [
+      "S12"
+     ],
+     "first": "04:02",
+     "last": "20:02",
+     "sat": {
+      "trips": 0,
+      "last": null
+     },
+     "sun": {
+      "trips": 0,
+      "last": null
+     },
+     "back": {
+      "wd": {
+       "trips": 16,
+       "last": "20:30",
+       "fastest": 24
+      }
+     }
     }
    }
   },
   {
-   "name": "Köln Gremberghoven K Airport Businesspark",
+   "name": "Köln Airport-Businesspark",
    "lat": 50.909885,
    "lon": 7.045217,
    "departures_per_day": 118,
@@ -13125,6 +14103,31 @@
        "fastest": 5
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 17,
+     "fastest_min": 28,
+     "lines": [
+      "S12"
+     ],
+     "first": "04:00",
+     "last": "20:00",
+     "sat": {
+      "trips": 0,
+      "last": null
+     },
+     "sun": {
+      "trips": 0,
+      "last": null
+     },
+     "back": {
+      "wd": {
+       "trips": 16,
+       "last": "20:30",
+       "fastest": 27
+      }
+     }
     }
    },
    "departures_per_day_regional": 118,
@@ -13209,6 +14212,31 @@
        "trips": 39,
        "last": "24:04",
        "fastest": 5
+      }
+     }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 17,
+     "fastest_min": 28,
+     "lines": [
+      "S12"
+     ],
+     "first": "04:00",
+     "last": "20:00",
+     "sat": {
+      "trips": 0,
+      "last": null
+     },
+     "sun": {
+      "trips": 0,
+      "last": null
+     },
+     "back": {
+      "wd": {
+       "trips": 16,
+       "last": "20:30",
+       "fastest": 27
       }
      }
     }
@@ -13749,7 +14777,7 @@
    }
   },
   {
-   "name": "Leverkusen Opladen",
+   "name": "Opladen",
    "lat": 51.066166,
    "lon": 7.008746,
    "departures_per_day": 115,
@@ -13841,7 +14869,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 30,
      "fastest_min": 50,
      "lines": [
@@ -13970,7 +14998,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 30,
      "fastest_min": 50,
      "lines": [
@@ -14012,7 +15040,7 @@
    }
   },
   {
-   "name": "Bonn Vilich-Rheindorf Vilich",
+   "name": "Bonn Vilich",
    "lat": 50.750893,
    "lon": 7.129282,
    "departures_per_day": 115,
@@ -14146,6 +15174,48 @@
        "fastest": 17
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 58,
+     "fastest_min": 2,
+     "lines": [
+      "RB27",
+      "S12",
+      "S19"
+     ],
+     "first": "04:26",
+     "last": "25:10",
+     "sat": {
+      "trips": 41,
+      "last": "25:10"
+     },
+     "sun": {
+      "trips": 41,
+      "last": "25:10"
+     },
+     "back": {
+      "wd": {
+       "trips": 57,
+       "last": "24:48",
+       "fastest": 2
+      },
+      "fri": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 2
+      },
+      "sat": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 2
+      },
+      "sun": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 2
+      }
+     }
     }
    },
    "departures_per_day_regional": 115,
@@ -14279,6 +15349,48 @@
        "fastest": 17
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 58,
+     "fastest_min": 2,
+     "lines": [
+      "RB27",
+      "S12",
+      "S19"
+     ],
+     "first": "04:26",
+     "last": "25:10",
+     "sat": {
+      "trips": 41,
+      "last": "25:10"
+     },
+     "sun": {
+      "trips": 41,
+      "last": "25:10"
+     },
+     "back": {
+      "wd": {
+       "trips": 57,
+       "last": "24:48",
+       "fastest": 2
+      },
+      "fri": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 2
+      },
+      "sat": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 2
+      },
+      "sun": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 2
+      }
+     }
     }
    }
   },
@@ -14292,7 +15404,7 @@
    ],
    "direct": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 3,
      "lines": [
@@ -14338,7 +15450,7 @@
    ],
    "direct_regional": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 3,
      "lines": [
@@ -14380,7 +15492,7 @@
    }
   },
   {
-   "name": "Bonn Duisdorf Helmholtzstr.",
+   "name": "Bonn Helmholtzstraße",
    "lat": 50.72184,
    "lon": 7.052592,
    "departures_per_day": 114,
@@ -14389,7 +15501,7 @@
    ],
    "direct": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 6,
      "lines": [
@@ -14435,7 +15547,7 @@
    ],
    "direct_regional": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 6,
      "lines": [
@@ -14486,7 +15598,7 @@
    ],
    "direct": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 8,
      "lines": [
@@ -14532,7 +15644,7 @@
    ],
    "direct_regional": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 8,
      "lines": [
@@ -14574,7 +15686,7 @@
    }
   },
   {
-   "name": "Alfter Impekoven",
+   "name": "Alfter-Impekoven",
    "lat": 50.711,
    "lon": 7.019813,
    "departures_per_day": 114,
@@ -14583,7 +15695,7 @@
    ],
    "direct": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 11,
      "lines": [
@@ -14629,7 +15741,7 @@
    ],
    "direct_regional": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 11,
      "lines": [
@@ -14671,7 +15783,7 @@
    }
   },
   {
-   "name": "Alfter Witterschlick",
+   "name": "Alfter-Witterschlick",
    "lat": 50.689686,
    "lon": 7.026056,
    "departures_per_day": 114,
@@ -14680,7 +15792,7 @@
    ],
    "direct": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 14,
      "lines": [
@@ -14726,7 +15838,7 @@
    ],
    "direct_regional": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 14,
      "lines": [
@@ -14777,7 +15889,7 @@
    ],
    "direct": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 20,
      "lines": [
@@ -14823,7 +15935,7 @@
    ],
    "direct_regional": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 20,
      "lines": [
@@ -14874,7 +15986,7 @@
    ],
    "direct": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 23,
      "lines": [
@@ -14920,7 +16032,7 @@
    ],
    "direct_regional": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 23,
      "lines": [
@@ -14971,7 +16083,7 @@
    ],
    "direct": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 27,
      "lines": [
@@ -15017,7 +16129,7 @@
    ],
    "direct_regional": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 27,
      "lines": [
@@ -15059,7 +16171,7 @@
    }
   },
   {
-   "name": "Bornheim Sechtem",
+   "name": "Sechtem",
    "lat": 50.795696,
    "lon": 6.957434,
    "departures_per_day": 113,
@@ -15191,7 +16303,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 56,
      "fastest_min": 9,
      "lines": [
@@ -15361,7 +16473,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 56,
      "fastest_min": 9,
      "lines": [
@@ -15404,7 +16516,7 @@
    }
   },
   {
-   "name": "Bornheim Roisdorf",
+   "name": "Roisdorf",
    "lat": 50.753166,
    "lon": 7.016112,
    "departures_per_day": 113,
@@ -15536,7 +16648,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 56,
      "fastest_min": 5,
      "lines": [
@@ -15706,7 +16818,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 56,
      "fastest_min": 5,
      "lines": [
@@ -15758,7 +16870,7 @@
    ],
    "direct": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 29,
      "lines": [
@@ -15804,7 +16916,7 @@
    ],
    "direct_regional": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 57,
      "fastest_min": 29,
      "lines": [
@@ -15846,7 +16958,7 @@
    }
   },
   {
-   "name": "Bonn Lannesdorf Mehlem",
+   "name": "Bonn Mehlem",
    "lat": 50.669147,
    "lon": 7.181312,
    "departures_per_day": 99,
@@ -15979,7 +17091,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 60,
      "fastest_min": 9,
      "lines": [
@@ -16151,7 +17263,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 60,
      "fastest_min": 9,
      "lines": [
@@ -16195,7 +17307,7 @@
    }
   },
   {
-   "name": "Swisttal Odendorf",
+   "name": "Swisttal-Odendorf",
    "lat": 50.651146,
    "lon": 6.879748,
    "departures_per_day": 88,
@@ -16204,7 +17316,7 @@
    ],
    "direct": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 44,
      "fastest_min": 34,
      "lines": [
@@ -16250,7 +17362,7 @@
    ],
    "direct_regional": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 44,
      "fastest_min": 34,
      "lines": [
@@ -16292,7 +17404,7 @@
    }
   },
   {
-   "name": "Euskirchen Kuchenheim",
+   "name": "Euskirchen-Kuchenheim",
    "lat": 50.65559,
    "lon": 6.834446,
    "departures_per_day": 88,
@@ -16301,7 +17413,7 @@
    ],
    "direct": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 44,
      "fastest_min": 38,
      "lines": [
@@ -16347,7 +17459,7 @@
    ],
    "direct_regional": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 44,
      "fastest_min": 38,
      "lines": [
@@ -16389,7 +17501,7 @@
    }
   },
   {
-   "name": "Liblar Erftstadt",
+   "name": "Erftstadt",
    "lat": 50.807636,
    "lon": 6.832999,
    "departures_per_day": 85,
@@ -16755,7 +17867,7 @@
    }
   },
   {
-   "name": "Troisdorf Friedrich-Wilhelms-Hütte",
+   "name": "Troisdorf-Friedrich-Wilhelms-Hütte",
    "lat": 50.802036,
    "lon": 7.159366,
    "departures_per_day": 84,
@@ -16889,6 +18001,48 @@
        "fastest": 11
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 43,
+     "fastest_min": 8,
+     "lines": [
+      "RB27",
+      "S12",
+      "S19"
+     ],
+     "first": "04:20",
+     "last": "25:03",
+     "sat": {
+      "trips": 41,
+      "last": "25:03"
+     },
+     "sun": {
+      "trips": 41,
+      "last": "25:03"
+     },
+     "back": {
+      "wd": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 8
+      },
+      "fri": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 8
+      },
+      "sat": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 8
+      },
+      "sun": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 8
+      }
+     }
     }
    },
    "departures_per_day_regional": 84,
@@ -17022,11 +18176,53 @@
        "fastest": 11
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 43,
+     "fastest_min": 8,
+     "lines": [
+      "RB27",
+      "S12",
+      "S19"
+     ],
+     "first": "04:20",
+     "last": "25:03",
+     "sat": {
+      "trips": 41,
+      "last": "25:03"
+     },
+     "sun": {
+      "trips": 41,
+      "last": "25:03"
+     },
+     "back": {
+      "wd": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 8
+      },
+      "fri": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 8
+      },
+      "sat": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 8
+      },
+      "sun": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 8
+      }
+     }
     }
    }
   },
   {
-   "name": "Sankt Augustin Menden",
+   "name": "Sankt Augustin-Menden",
    "lat": 50.779915,
    "lon": 7.149521,
    "departures_per_day": 84,
@@ -17160,6 +18356,48 @@
        "fastest": 14
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 43,
+     "fastest_min": 5,
+     "lines": [
+      "RB27",
+      "S12",
+      "S19"
+     ],
+     "first": "04:23",
+     "last": "25:06",
+     "sat": {
+      "trips": 41,
+      "last": "25:06"
+     },
+     "sun": {
+      "trips": 41,
+      "last": "25:06"
+     },
+     "back": {
+      "wd": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 5
+      },
+      "fri": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 5
+      },
+      "sat": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 5
+      },
+      "sun": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 5
+      }
+     }
     }
    },
    "departures_per_day_regional": 84,
@@ -17291,6 +18529,48 @@
        "trips": 41,
        "last": "24:52",
        "fastest": 14
+      }
+     }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 43,
+     "fastest_min": 5,
+     "lines": [
+      "RB27",
+      "S12",
+      "S19"
+     ],
+     "first": "04:23",
+     "last": "25:06",
+     "sat": {
+      "trips": 41,
+      "last": "25:06"
+     },
+     "sun": {
+      "trips": 41,
+      "last": "25:06"
+     },
+     "back": {
+      "wd": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 5
+      },
+      "fri": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 5
+      },
+      "sat": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 5
+      },
+      "sun": {
+       "trips": 41,
+       "last": "24:48",
+       "fastest": 5
       }
      }
     }
@@ -17427,6 +18707,47 @@
        "fastest": 29
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 39,
+     "fastest_min": 46,
+     "lines": [
+      "RB27",
+      "RE8"
+     ],
+     "first": "05:20",
+     "last": "24:20",
+     "sat": {
+      "trips": 37,
+      "last": "24:20"
+     },
+     "sun": {
+      "trips": 37,
+      "last": "24:20"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:48",
+       "fastest": 48
+      },
+      "fri": {
+       "trips": 35,
+       "last": "24:48",
+       "fastest": 50
+      },
+      "sat": {
+       "trips": 36,
+       "last": "24:48",
+       "fastest": 50
+      },
+      "sun": {
+       "trips": 34,
+       "last": "23:48",
+       "fastest": 50
+      }
+     }
     }
    },
    "departures_per_day_regional": 80,
@@ -17556,11 +18877,52 @@
        "fastest": 29
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 39,
+     "fastest_min": 46,
+     "lines": [
+      "RB27",
+      "RE8"
+     ],
+     "first": "05:20",
+     "last": "24:20",
+     "sat": {
+      "trips": 37,
+      "last": "24:20"
+     },
+     "sun": {
+      "trips": 37,
+      "last": "24:20"
+     },
+     "back": {
+      "wd": {
+       "trips": 37,
+       "last": "23:48",
+       "fastest": 48
+      },
+      "fri": {
+       "trips": 35,
+       "last": "24:48",
+       "fastest": 50
+      },
+      "sat": {
+       "trips": 36,
+       "last": "24:48",
+       "fastest": 50
+      },
+      "sun": {
+       "trips": 34,
+       "last": "23:48",
+       "fastest": 50
+      }
+     }
     }
    }
   },
   {
-   "name": "Leverkusen Manfort",
+   "name": "Leverkusen-Manfort",
    "lat": 51.031605,
    "lon": 7.015106,
    "departures_per_day": 80,
@@ -17649,7 +19011,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 30,
      "fastest_min": 47,
      "lines": [
@@ -17775,7 +19137,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 30,
      "fastest_min": 47,
      "lines": [
@@ -17947,6 +19309,47 @@
        "fastest": 36
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 39,
+     "fastest_min": 14,
+     "lines": [
+      "RB27",
+      "RE8"
+     ],
+     "first": "05:06",
+     "last": "24:31",
+     "sat": {
+      "trips": 38,
+      "last": "24:31"
+     },
+     "sun": {
+      "trips": 38,
+      "last": "24:31"
+     },
+     "back": {
+      "wd": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 14
+      },
+      "fri": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 15
+      },
+      "sat": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 15
+      },
+      "sun": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 15
+      }
+     }
     }
    },
    "departures_per_day_regional": 78,
@@ -18076,11 +19479,52 @@
        "fastest": 36
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 39,
+     "fastest_min": 14,
+     "lines": [
+      "RB27",
+      "RE8"
+     ],
+     "first": "05:06",
+     "last": "24:31",
+     "sat": {
+      "trips": 38,
+      "last": "24:31"
+     },
+     "sun": {
+      "trips": 38,
+      "last": "24:31"
+     },
+     "back": {
+      "wd": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 14
+      },
+      "fri": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 15
+      },
+      "sat": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 15
+      },
+      "sun": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 15
+      }
+     }
     }
    }
   },
   {
-   "name": "Bad Honnef Rhöndorf",
+   "name": "Rhöndorf",
    "lat": 50.657867,
    "lon": 7.210193,
    "departures_per_day": 78,
@@ -18210,6 +19654,47 @@
        "fastest": 34
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 39,
+     "fastest_min": 12,
+     "lines": [
+      "RB27",
+      "RE8"
+     ],
+     "first": "05:08",
+     "last": "24:33",
+     "sat": {
+      "trips": 38,
+      "last": "24:33"
+     },
+     "sun": {
+      "trips": 38,
+      "last": "24:33"
+     },
+     "back": {
+      "wd": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 12
+      },
+      "fri": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 12
+      },
+      "sat": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 12
+      },
+      "sun": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 12
+      }
+     }
     }
    },
    "departures_per_day_regional": 78,
@@ -18337,6 +19822,47 @@
        "trips": 21,
        "last": "24:52",
        "fastest": 34
+      }
+     }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 39,
+     "fastest_min": 12,
+     "lines": [
+      "RB27",
+      "RE8"
+     ],
+     "first": "05:08",
+     "last": "24:33",
+     "sat": {
+      "trips": 38,
+      "last": "24:33"
+     },
+     "sun": {
+      "trips": 38,
+      "last": "24:33"
+     },
+     "back": {
+      "wd": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 12
+      },
+      "fri": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 12
+      },
+      "sat": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 12
+      },
+      "sun": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 12
       }
      }
     }
@@ -18473,6 +19999,47 @@
        "fastest": 31
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 39,
+     "fastest_min": 8,
+     "lines": [
+      "RB27",
+      "RE8"
+     ],
+     "first": "05:12",
+     "last": "24:37",
+     "sat": {
+      "trips": 38,
+      "last": "24:37"
+     },
+     "sun": {
+      "trips": 38,
+      "last": "24:37"
+     },
+     "back": {
+      "wd": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 9
+      },
+      "fri": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 9
+      },
+      "sat": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 9
+      },
+      "sun": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 9
+      }
+     }
     }
    },
    "departures_per_day_regional": 78,
@@ -18602,11 +20169,52 @@
        "fastest": 31
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 39,
+     "fastest_min": 8,
+     "lines": [
+      "RB27",
+      "RE8"
+     ],
+     "first": "05:12",
+     "last": "24:37",
+     "sat": {
+      "trips": 38,
+      "last": "24:37"
+     },
+     "sun": {
+      "trips": 38,
+      "last": "24:37"
+     },
+     "back": {
+      "wd": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 9
+      },
+      "fri": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 9
+      },
+      "sat": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 9
+      },
+      "sun": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 9
+      }
+     }
     }
    }
   },
   {
-   "name": "Königswinter Niederdollendorf",
+   "name": "Niederdollendorf",
    "lat": 50.69507,
    "lon": 7.180962,
    "departures_per_day": 78,
@@ -18736,6 +20344,47 @@
        "fastest": 28
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 39,
+     "fastest_min": 6,
+     "lines": [
+      "RB27",
+      "RE8"
+     ],
+     "first": "05:14",
+     "last": "24:39",
+     "sat": {
+      "trips": 38,
+      "last": "24:39"
+     },
+     "sun": {
+      "trips": 38,
+      "last": "24:39"
+     },
+     "back": {
+      "wd": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 6
+      },
+      "fri": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 6
+      },
+      "sat": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 6
+      },
+      "sun": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 6
+      }
+     }
     }
    },
    "departures_per_day_regional": 78,
@@ -18863,6 +20512,47 @@
        "trips": 21,
        "last": "24:52",
        "fastest": 28
+      }
+     }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 39,
+     "fastest_min": 6,
+     "lines": [
+      "RB27",
+      "RE8"
+     ],
+     "first": "05:14",
+     "last": "24:39",
+     "sat": {
+      "trips": 38,
+      "last": "24:39"
+     },
+     "sun": {
+      "trips": 38,
+      "last": "24:39"
+     },
+     "back": {
+      "wd": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 6
+      },
+      "fri": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 6
+      },
+      "sat": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 6
+      },
+      "sun": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 6
       }
      }
     }
@@ -18999,6 +20689,47 @@
        "fastest": 25
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 39,
+     "fastest_min": 3,
+     "lines": [
+      "RB27",
+      "RE8"
+     ],
+     "first": "05:17",
+     "last": "24:42",
+     "sat": {
+      "trips": 38,
+      "last": "24:42"
+     },
+     "sun": {
+      "trips": 38,
+      "last": "24:42"
+     },
+     "back": {
+      "wd": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 3
+      },
+      "fri": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 3
+      },
+      "sat": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 3
+      },
+      "sun": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 3
+      }
+     }
     }
    },
    "departures_per_day_regional": 78,
@@ -19128,11 +20859,52 @@
        "fastest": 25
       }
      }
+    },
+    "bonn": {
+     "label": "Bonn Hbf / Beuel",
+     "trips_per_day": 39,
+     "fastest_min": 3,
+     "lines": [
+      "RB27",
+      "RE8"
+     ],
+     "first": "05:17",
+     "last": "24:42",
+     "sat": {
+      "trips": 38,
+      "last": "24:42"
+     },
+     "sun": {
+      "trips": 38,
+      "last": "24:42"
+     },
+     "back": {
+      "wd": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 3
+      },
+      "fri": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 3
+      },
+      "sat": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 3
+      },
+      "sun": {
+       "trips": 39,
+       "last": "25:13",
+       "fastest": 3
+      }
+     }
     }
    }
   },
   {
-   "name": "Rösrath Hoffnungsthal",
+   "name": "Hoffnungsthal",
    "lat": 50.911354,
    "lon": 7.196494,
    "departures_per_day": 78,
@@ -19920,7 +21692,7 @@
    }
   },
   {
-   "name": "Brühl Kierberg",
+   "name": "Brühl-Kierberg",
    "lat": 50.83819,
    "lon": 6.888344,
    "departures_per_day": 50,
@@ -20103,7 +21875,7 @@
    }
   },
   {
-   "name": "Euskirchen Großbüllesheim",
+   "name": "Euskirchen-Großbüllesheim",
    "lat": 50.68673,
    "lon": 6.816165,
    "departures_per_day": 49,
@@ -20286,7 +22058,7 @@
    }
   },
   {
-   "name": "Weilerswist Derkum",
+   "name": "Weilerswist-Derkum",
    "lat": 50.704952,
    "lon": 6.816812,
    "departures_per_day": 48,
@@ -20465,7 +22237,7 @@
    }
   },
   {
-   "name": "Remagen Rolandseck",
+   "name": "Rolandseck",
    "lat": 50.63137,
    "lon": 7.206815,
    "departures_per_day": 46,
@@ -20594,7 +22366,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 23,
      "fastest_min": 13,
      "lines": [
@@ -20760,7 +22532,7 @@
      }
     },
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 23,
      "fastest_min": 13,
      "lines": [
@@ -20811,7 +22583,7 @@
    ],
    "direct": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 18,
      "fastest_min": 60,
      "lines": [
@@ -20857,7 +22629,7 @@
    ],
    "direct_regional": {
     "bonn": {
-     "label": "Bonn Hbf",
+     "label": "Bonn Hbf / Beuel",
      "trips_per_day": 18,
      "fastest_min": 60,
      "lines": [

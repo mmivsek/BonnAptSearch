@@ -17,7 +17,7 @@ const CFG = {
   valhalla: "https://valhalla1.openstreetmap.de",
   transitous: "https://api.transitous.org/api/v5/plan",
   overpass: ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"],
-  analysisVersion: 7,
+  analysisVersion: 8,
 };
 
 // Two search areas. Apartments are judged by the region they are in: in Bonn the key station is
@@ -224,7 +224,7 @@ function poiPopup(cat, p) {
 
 // ---------- filters (gyms, discounter chains) ----------
 const CHAINS = ["aldi", "lidl", "penny", "netto", "norma"];
-const STUDIO_RX = /yoga|pilates|personal|boxing|box\b|thai|kick|reha|rücken|physio|tanz|dance|\bems\b|ems-|körperformen|crossfit|mbsr|kampf|judo|karate|stunt|namalia|miriya|butterfly|kopfk|visio-?life/i;
+const STUDIO_RX = /yoga|pilates|personal|boxing|box\b|thai|kick|reha|rücken|physio|tanz|dance|\bems\b|ems-|körperformen|crossfit|mbsr|kampf|judo|karate|stunt|namalia|miriya|butterfly|kopfk|visio-?life|beat ?81|pole|barre|cryo/i;
 const WOMEN_RX = /frauen|ladies|donna|women|lady/i;
 let filters = { gymStudios: false, gymPricedOnly: false, gymMaxPrice: null, chains: Object.fromEntries(CHAINS.map((c) => [c, true])), ...store.get("filters", {}) };
 function chainOf(p) {
@@ -701,7 +701,7 @@ async function loadData() {
     const label = `${g.brand || ""} ${g.name}`;
     g.studio = STUDIO_RX.test(`${label} ${g.website || ""}`);
     g.women = WOMEN_RX.test(label);
-    const hit = DATA.gymPrices.find((c) => c.rx.test(label));
+    const hit = DATA.gymPrices.find((c) => c.rx.test(label) && (!c.region || c.region === regionAt(g.lat)));
     if (hit) {
       g.chain = hit.chain;
       g.price = { monthly_eur: hit.monthly_eur, joining_fee_eur: hit.joining_fee_eur, min_term_months: hit.min_term_months, note: hit.note, source: hit.source, checked: hit.checked };
@@ -1133,7 +1133,9 @@ async function analyze(apt) {
     const d = await getJSON(url);
     const its = (d.itineraries || []);
     if (its.length) {
-      const it = its.reduce((a, b) => (b.duration < a.duration ? b : a));
+      // fastest connection, but leave as late as possible if a later one is within 5 min of it
+      const fastest = Math.min(...its.map((x) => x.duration));
+      const it = its.filter((x) => x.duration <= fastest + 300).reduce((a, b) => (new Date(b.startTime) > new Date(a.startTime) ? b : a));
       res.commute.transit = {
         sec: it.duration, transfers: it.transfers, dep: hhmmBerlin(it.startTime), arr: hhmmBerlin(it.endTime),
         legs: it.legs.map((l) => ({ mode: l.mode, line: l.displayName || l.routeShortName || "", from: l.from?.name, to: l.to?.name, sec: l.duration })),

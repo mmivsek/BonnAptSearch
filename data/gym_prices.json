@@ -1,5 +1,5 @@
 {
- "_readme": "Hand-curated gym prices (OSM has none). 'match' is a case-insensitive regex tested against the gym's brand + name. Prices are the cheapest advertised plan; always verify on the gym's website. Update 'checked' when you re-verify.",
+ "_readme": "Hand-curated gym prices (OSM has none). 'match' is a case-insensitive regex tested against the gym's brand + name. Prices are the cheapest advertised plan; always verify on the gym's website. Update 'checked' when you re-verify. Optional 'region' (bonn/koeln) limits an entry to gyms in that city; put such entries before the general one.",
  "chains": [
   {
    "chain": "FitX",
@@ -72,6 +72,17 @@
    "note": "'from' price per comparison portal",
    "source": "https://www.fitradar.de/en/bonn",
    "checked": "2026-11"
+  },
+  {
+   "chain": "Fitness First / Just Fit (Köln)",
+   "match": "fitness ?first|just ?fit",
+   "region": "koeln",
+   "monthly_eur": 44.9,
+   "min_term_months": 24,
+   "website": "https://www.fitnessfirst.de",
+   "note": "Köln's Just Fit clubs became Fitness First in Sept 2026. Price per club: 24.90 € (Nippes, 2 years) up to 54.90 € (1 year) / 59.90 € (monthly)",
+   "source": "https://www.fitnessfirst.de/clubs/koeln-belgisches-viertel",
+   "checked": "2026-12"
   },
   {
    "chain": "Fitness First",
