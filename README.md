@@ -22,7 +22,7 @@ A web map for apartment hunting in Bonn and Köln. Add an apartment and see what
 - *📋 Paste listing text*: copy the ad text from ImmoScout24, Kleinanzeigen, Immowelt or WG-Gesucht and paste it; address, cold/warm rent, m², rooms and availability are filled in.
 - *Screenshot → Claude → link*: send a listing screenshot to Claude (Claude Code on this repo, or a Claude Project set up with [docs/claude-project-instructions.md](docs/claude-project-instructions.md)); it replies with a link like `…/#add?addr=…&cold=750&size=58` that opens the pre-filled form. `scripts/add_link.py` builds such links.
 
-**Sync** between laptop and phone through a secret GitHub Gist (⋯ → Sync between devices). Without it, apartments stay in the browser; ⋯ → Export/Import also works.
+**Sync & share** between laptop, phone and your partner through a secret GitHub Gist (⋯ → Sync & share with partner). Once sync is on, the dialog shows an invite link; opening it on another browser joins the same list (it carries the sync token, so send it privately). Each person sets a name, shown as "added by" on the apartments they save; changes from the other person appear within a minute. Without sync, apartments stay in the browser; ⋯ → Export/Import also works.
 
 ## Data
 

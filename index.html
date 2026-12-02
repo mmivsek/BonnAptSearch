@@ -41,7 +41,7 @@
         <div id="menu" class="menu" hidden>
           <button type="button" data-action="export">Export apartments (JSON)</button>
           <button type="button" data-action="import">Import apartments…</button>
-          <button type="button" data-action="sync">Sync between devices…</button>
+          <button type="button" data-action="sync">Sync &amp; share with partner…</button>
           <button type="button" data-action="settings">Settings (work place, arrival time)</button>
           <input id="import-file" type="file" accept="application/json" hidden>
         </div>
@@ -127,19 +127,31 @@
   </dialog>
 
   <dialog id="sync-dialog">
-    <h3>Sync between devices</h3>
+    <h3 id="sync-title">Sync &amp; share</h3>
+    <div id="sync-join" hidden>
+      <p class="small">You were invited to a <b>shared apartment list</b>. Apartments either of you saves show up for both, and so do edits and deletions. Apartments already on this device are added to the shared list.</p>
+      <label>Your name <input id="sync-join-name" autocomplete="given-name" placeholder="e.g. Anna" maxlength="20"></label>
+      <p class="small muted">Shown as “added by …” on apartments you save.</p>
+      <div class="row-end gap-s"><form method="dialog"><button class="btn ghost">Not now</button></form><button class="btn primary" id="sync-join-btn" type="button">Join shared list</button></div>
+    </div>
     <div id="sync-setup">
-      <p class="small">Your apartments are stored in a <b>secret GitHub Gist</b> in your own account, so laptop and phone show the same list.</p>
+      <p class="small">Your apartments are stored in a <b>secret GitHub Gist</b> in your own account, so your laptop, your phone and your partner all see the same list.</p>
       <ol class="small steps">
-        <li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Bonn%20Apartment%20Map" target="_blank" rel="noopener">Create a GitHub token</a> with only the <b>gist</b> box ticked (choose an expiry, e.g. 90 days), then copy it.</li>
+        <li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Bonn%20Apartment%20Map" target="_blank" rel="noopener">Create a GitHub token</a> with only the <b>gist</b> box ticked (choose an expiry, e.g. 1 year), then copy it.</li>
         <li>Paste it below and press Connect. Do the same on your other devices with the same token.</li>
+        <li>To share with your partner, open this dialog again and send them the invite link.</li>
       </ol>
       <label>GitHub token <input id="sync-token" type="password" autocomplete="off" placeholder="ghp_…"></label>
       <p class="small muted">The token is saved only in this browser and can only read/write your gists. You can revoke it any time on GitHub.</p>
       <div class="row-end gap-s"><form method="dialog"><button class="btn ghost">Cancel</button></form><button class="btn primary" id="sync-connect" type="button">Connect</button></div>
     </div>
     <div id="sync-connected" hidden>
-      <p class="small">Sync is on. Changes are saved to your secret gist automatically and picked up when you open the map on another device.</p>
+      <p class="small">Sync is on. Changes are saved automatically, and changes from your other devices or your partner appear within a minute.</p>
+      <label>Your name <input id="sync-name" autocomplete="given-name" placeholder="e.g. Matej" maxlength="20"></label>
+      <p class="small muted">Shown as “added by …” on apartments you save from this device.</p>
+      <h4>Share with your partner</h4>
+      <p class="small">Send them this link. Opening it connects their browser to the same list. It contains your sync token, so send it only to them, in a private chat.</p>
+      <div class="row gap-s share-row"><input id="sync-invite" readonly aria-label="Invite link"><button class="btn" id="sync-copy" type="button">Copy link</button></div>
       <div class="row-end gap-s"><button class="btn ghost danger" id="sync-off" type="button">Turn off</button><button class="btn" id="sync-now" type="button">Sync now</button><form method="dialog"><button class="btn primary">Done</button></form></div>
     </div>
     <p id="sync-dialog-status" class="small muted"></p>

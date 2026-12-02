@@ -1048,6 +1048,7 @@ $("#apt-dialog").addEventListener("close", () => {
     Object.assign(apts.find((a) => a.id === editing.id), vals, { updatedAt: Date.now() });
   } else {
     const a = { id: Math.random().toString(36).slice(2, 10), addr: editing.addr, lat: editing.lat, lon: editing.lon, approx: !!editing.approx, ...vals, createdAt: Date.now(), updatedAt: Date.now() };
+    if (store.get("myName", "")) a.by = store.get("myName", "");
     apts.push(a);
     selectedId = a.id;
   }
@@ -1262,9 +1263,10 @@ function renderApts() {
     const li = document.createElement("li");
     li.className = `apt${a.id === selectedId ? " selected" : ""}`;
     const meta = [a.rent ? eur(a.rent) : a.coldRent ? `${eur(a.coldRent)} kalt` : "", a.size ? `${a.size} m²` : "", a.rooms ? `${a.rooms} Zi.` : "", a.rent && a.size ? `${(a.rent / a.size).toFixed(1)} €/m²` : ""].filter(Boolean).join(" · ");
+    const by = a.by && a.by !== store.get("myName", "") ? ` <span class="by">· ${esc(a.by)}</span>` : "";
     li.innerHTML = `<span class="num">${i + 1}</span><span class="title">${esc(a.label || a.addr)}</span>
       <span class="score ${scoreClass(sc)}" title="Score 0–100 based on your priorities">${sc ?? "…"}</span>
-      <span class="meta">${esc(meta || a.addr)}</span>`;
+      <span class="meta">${esc(meta || a.addr)}${by}</span>`;
     li.addEventListener("click", () => toggleApt(a.id));
     ul.appendChild(li);
     L.marker([a.lat, a.lon], {
@@ -1415,7 +1417,7 @@ function renderDetail(a, loading) {
   el.hidden = false;
   const an = a.analysis?.key === analysisKey() ? a.analysis : null;
   const sc = scoreOf(an);
-  const head = `<div class="detail-head"><div><h3>${esc(a.label || "Apartment")}</h3><div class="small muted">${esc(a.addr)}${a.approx ? ' · <span title="The listing did not give the street; distances are approximate.">≈ approximate location</span>' : ""}</div></div>
+  const head = `<div class="detail-head"><div><h3>${esc(a.label || "Apartment")}</h3><div class="small muted">${a.by ? `Added by ${esc(a.by)} · ` : ""}${esc(a.addr)}${a.approx ? ' · <span title="The listing did not give the street; distances are approximate.">≈ approximate location</span>' : ""}</div></div>
     <div class="row gap-s">${sc != null ? `<span class="score ${scoreClass(sc)}" style="font-size:16px">${sc}</span>` : ""}
     <button type="button" class="btn ghost small close-detail" title="Close (Esc): hide walking areas" aria-label="Close">✕</button></div></div>`;
   const facts0 = [];
@@ -1574,6 +1576,7 @@ const Sync = {
   },
   async gh(path, opts = {}) {
     const r = await fetch(this.api + path, {
+      cache: "no-cache", // GitHub sends max-age=60; revalidate so a partner's change shows up at once
       ...opts,
       headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${this.token}`, "X-GitHub-Api-Version": "2022-11-28", ...(opts.body ? { "Content-Type": "application/json" } : {}) },
     });
@@ -1595,6 +1598,16 @@ const Sync = {
       store.set("syncGistId", g.id);
     }
     await this.run();
+  },
+  async join(token, gistId) {
+    store.set("syncToken", token);
+    store.set("syncGistId", gistId);
+    await this.gh(`/gists/${gistId}`); // throws if the token/gist is wrong
+    await this.run();
+  },
+  inviteLink() {
+    const code = btoa(JSON.stringify({ t: this.token, g: this.gistId })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return `${location.origin}${location.pathname}#join=${code}`;
   },
   disconnect() {
     store.set("syncToken", null);
@@ -1652,6 +1665,10 @@ const Sync = {
         try { remote = JSON.parse(text || "{}"); } catch { remote = {}; }
       }
       const m = this.merge(remote);
+      const strip = (list) => JSON.stringify(list.map(({ analysis, ...a }) => a));
+      const aptsChanged = strip(m.apartments) !== strip(apts);
+      const before = new Set(apts.map((a) => a.id));
+      const arrived = m.apartments.filter((a) => !before.has(a.id) && !(this.seen || new Set()).has(a.id));
       const settingsChanged = JSON.stringify(m.settings) !== JSON.stringify(settings);
       apts = m.apartments;
       store.set("deletedApts", m.deleted);
@@ -1664,8 +1681,18 @@ const Sync = {
       }
       if (settingsChanged) drawWork();
       if (selectedId && !apts.some((a) => a.id === selectedId)) { deselectApt(); }
-      renderApts();
-      analyzeRest();
+      if (aptsChanged || settingsChanged) {
+        renderApts();
+        analyzeRest();
+        const sel = apts.find((a) => a.id === selectedId);
+        if (sel && !$("#detail").hidden) renderDetail(sel, false);
+      }
+      // a first sync on a new device brings everything in: no toast for that
+      if (this.seen && arrived.length) {
+        const who = [...new Set(arrived.map((a) => a.by).filter(Boolean))].join(" & ");
+        toast(`${arrived.length} new apartment${arrived.length === 1 ? "" : "s"}${who ? ` from ${who}` : ""}`, 5000);
+      }
+      this.seen = new Set(apts.map((a) => a.id));
       this.status(`Synced ${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}`, "ok");
     } catch (e) {
       console.warn("sync", e);
@@ -1681,14 +1708,65 @@ function renderSyncBadge() {
   if (el) el.hidden = !Sync.token;
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") Sync.run(); });
+// pick up the other person's changes while the map is open
+setInterval(() => { if (document.visibilityState === "visible" && !document.querySelector("dialog[open]")) Sync.run(); }, 60000);
 
-function openSyncDialog() {
+function openSyncDialog(mode) {
   const on = !!Sync.token;
-  $("#sync-connected").hidden = !on;
-  $("#sync-setup").hidden = on;
+  const join = mode === "join";
+  $("#sync-join").hidden = !join;
+  $("#sync-connected").hidden = join || !on;
+  $("#sync-setup").hidden = join || on;
+  $("#sync-title").textContent = join ? "Join a shared list" : "Sync & share";
   $("#sync-token").value = "";
+  $("#sync-dialog-status").textContent = "";
+  $("#sync-name").value = $("#sync-join-name").value = store.get("myName", "");
+  if (on && !join) $("#sync-invite").value = Sync.gistId ? Sync.inviteLink() : "";
   $("#sync-dialog").showModal();
 }
+const saveName = (v) => { store.set("myName", v.trim().slice(0, 20)); renderApts(); };
+$("#sync-name").addEventListener("change", (e) => saveName(e.target.value));
+$("#sync-copy").addEventListener("click", async () => {
+  const link = $("#sync-invite").value;
+  try {
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ title: "Our apartment map", url: link });
+    else { await navigator.clipboard.writeText(link); toast("Invite link copied. Send it to your partner."); }
+  } catch (e) {
+    if (e.name === "AbortError") return;
+    $("#sync-invite").select(); toast("Select the link and copy it.");
+  }
+});
+// #join=… invite link from the partner
+let pendingJoin = null;
+function readJoinLink() {
+  const m = location.hash.match(/^#join=([\w-]+)/);
+  if (!m) return false;
+  history.replaceState(null, "", location.pathname + location.search); // don't leave the token in the address bar
+  try {
+    const d = JSON.parse(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")));
+    if (!d.t || !d.g) throw new Error("incomplete");
+    if (Sync.token === d.t && Sync.gistId === d.g) { toast("This device is already on the shared list."); return true; }
+    pendingJoin = d;
+    openSyncDialog("join");
+  } catch { toast("This invite link looks broken. Ask for a new one."); }
+  return true;
+}
+$("#sync-join-btn").addEventListener("click", async () => {
+  if (!pendingJoin) return;
+  saveName($("#sync-join-name").value);
+  $("#sync-dialog-status").textContent = "Joining…";
+  try {
+    await Sync.join(pendingJoin.t, pendingJoin.g);
+    pendingJoin = null;
+    renderSyncBadge();
+    $("#sync-dialog").close();
+    toast(`You're on the shared list: ${apts.length} apartment${apts.length === 1 ? "" : "s"}.`);
+    if (apts.length) map.fitBounds(L.latLngBounds(apts.map((a) => [a.lat, a.lon])).pad(0.3), { maxZoom: 15 });
+  } catch (e) {
+    store.set("syncToken", null); store.set("syncGistId", null);
+    $("#sync-dialog-status").textContent = `Could not join: ${e.message}. The token may have expired: ask for a new link.`;
+  }
+});
 $("#sync-connect").addEventListener("click", async () => {
   const t = $("#sync-token").value.trim();
   if (!t) return;
@@ -1697,7 +1775,7 @@ $("#sync-connect").addEventListener("click", async () => {
     await Sync.connect(t);
     renderSyncBadge();
     $("#sync-dialog").close();
-    toast("Sync is on. Connect your other devices with the same token.");
+    toast("Sync is on. Open Sync & share again for your partner's invite link.");
   } catch (e) {
     store.set("syncToken", null);
     $("#sync-dialog-status").textContent = `Could not connect: ${e.message}`;
@@ -1793,6 +1871,7 @@ $("#panel-toggle").addEventListener("click", () => {
   if (store.get("heatOn", false)) { $("#heat-toggle").checked = true; setHeat(true); }
   renderSyncBadge();
   Sync.run();
+  readJoinLink();
   const add = readAddLink();
   if (add) importListing(add, "link");
   if (apts.length) {

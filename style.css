@@ -206,6 +206,10 @@ body.picking #map { cursor: crosshair; }
 .sync-status.ok::before { content: "☁ "; }
 .sync-status.err { color: var(--bad); }
 ol.steps { padding-left: 18px; }
+#sync-dialog h4 { margin: 14px 0 4px; font-size: 14px; }
+.share-row { margin-bottom: 16px; }
+.share-row input { flex: 1; min-width: 0; font-size: 12px; }
+.by { white-space: nowrap; }
 ol.steps li { margin-bottom: 4px; }
 
 .heat-legend { background: var(--panel); color: var(--text); padding: 6px 8px; border-radius: 8px; box-shadow: var(--shadow); width: 170px; }
