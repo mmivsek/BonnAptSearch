@@ -7,7 +7,7 @@ A web map for apartment hunting in Bonn and Köln. Add an apartment and see what
 **Per apartment**
 - Walking areas (5 / 10 / 15 min) and real walking times to the nearest discounter, gym (with approx. price), train station with direct trains to the other city (Bonn → Köln, Köln → Bonn Hbf) and Düsseldorf, Stadtbahn stop, supermarket and pharmacy
 - *More nearby*: bakery, family doctor, park, Packstation/post office, kiosk
-- Commute to work by public transport (arrive by 09:00 on a weekday), bike and on foot; tap a line in the journey to see it on the map
+- Commute to work by public transport (arrive by 09:00 on a weekday), bike and on foot. Tap the commute to draw the whole journey on the map (walks, each leg in its line colour, stops, boarding times and platforms); tap a line number to see that whole line
 - Evening/weekend: last direct train back from the other city, weekend frequency, and the connection home from Köln Hbf after 00:30 on a Friday night
 - Rent check: cold €/m² vs. typical asking rents in the Stadtteil (below typical / typical / above typical)
 - A 0–100 score weighted by your priorities (⋯ → Settings), and a compare table
