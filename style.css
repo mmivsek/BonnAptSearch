@@ -209,6 +209,11 @@ ol.steps { padding-left: 18px; }
 ol.steps li { margin-bottom: 4px; }
 
 .heat-legend { background: var(--panel); color: var(--text); padding: 6px 8px; border-radius: 8px; box-shadow: var(--shadow); width: 170px; }
+.region-switch { display: flex; background: var(--panel); border-radius: 8px; box-shadow: var(--shadow); overflow: hidden; }
+.region-switch button { font: inherit; font-size: 13px; font-weight: 600; border: 0; background: none; color: var(--text); padding: 7px 12px; min-height: 34px; cursor: pointer; }
+.region-switch button + button { border-left: 1px solid var(--line); }
+.region-switch button.on { background: var(--accent); color: #fff; }
+.region-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .heat-legend .bar { height: 8px; border-radius: 4px; margin: 4px 0 2px; background: linear-gradient(90deg, rgb(194,65,45), rgb(224,173,58), rgb(30,138,76)); }
 
 .more-nearby { grid-column: 2 / 4; }

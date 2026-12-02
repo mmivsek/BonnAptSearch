@@ -1,25 +1,60 @@
 {
- "_readme": "Typical ASKING rents (Kaltmiete, €/m²) for new listings, by Stadtteil / Stadtbezirk. Values from different portals disagree by up to ~2 €/m², so each area keeps all values and the app shows the range. Not the official Mietspiegel (that is for existing contracts and much lower). Keys are matched against OSM suburb / city_district names.",
- "checked": "2026-11",
+ "_readme": "Typical ASKING rents (Kaltmiete, €/m²) for new listings, per region (bonn / koeln) and Stadtteil / Stadtbezirk. Values from different portals disagree by up to several €/m², so each area keeps all values and the app shows the range. Not the official Mietspiegel (that is for existing contracts and much lower). Area keys are matched against the OSM suburb (Stadtteil) and city_district (Stadtbezirk) names; 'city' is the fallback.",
+ "checked": "2026-12",
  "utilities_eur_m2": 3.0,
- "sources": {
-  "is24": {"label": "ImmoScout24, Q2 2026", "url": "https://www.immobilienscout24.de/immobilienpreise/nordrhein-westfalen/bonn/mietspiegel"},
-  "immoportal": {"label": "Immoportal, 2026", "url": "https://www.immoportal.com/mietspiegel/bonn"},
-  "mietcheck": {"label": "miet-check.de, 2026", "url": "https://www.miet-check.de/mietspiegel/bonn/"}
- },
- "official": {"label": "Bonn Mietspiegel 2026 (official, existing contracts) with online calculator", "url": "https://www.bonn.de/themen-entdecken/soziales-gesellschaft/mietspiegel-2026.php"},
- "bonn": [{"v": 12.13, "s": "is24"}, {"v": 12.43, "s": "is24"}, {"v": 14.02, "s": "mietcheck"}],
- "areas": {
-  "Südstadt": [{"v": 13.50, "s": "is24"}, {"v": 14.06, "s": "immoportal"}],
-  "Poppelsdorf": [{"v": 14.24, "s": "immoportal"}],
-  "Kessenich": [{"v": 14.16, "s": "immoportal"}],
-  "Endenich": [{"v": 14.06, "s": "immoportal"}, {"v": 14.53, "s": "mietcheck"}],
-  "Gronau": [{"v": 15.05, "s": "mietcheck"}],
-  "Dransdorf": [{"v": 14.54, "s": "mietcheck"}],
-  "Beuel-Mitte": [{"v": 13.90, "s": "immoportal"}],
-  "Godesberg-Nord": [{"v": 13.91, "s": "immoportal"}],
-  "Alt-Godesberg": [{"v": 13.39, "s": "immoportal"}],
-  "Bad Godesberg": [{"v": 11.85, "s": "is24"}, {"v": 12.14, "s": "is24"}],
-  "Beuel": [{"v": 11.70, "s": "is24"}, {"v": 12.04, "s": "is24"}]
+ "regions": {
+  "bonn": {
+   "name": "Bonn",
+   "sources": {
+    "is24": {"label": "ImmoScout24, Q2 2026", "url": "https://www.immobilienscout24.de/immobilienpreise/nordrhein-westfalen/bonn/mietspiegel"},
+    "immoportal": {"label": "Immoportal, 2026", "url": "https://www.immoportal.com/mietspiegel/bonn"},
+    "mietcheck": {"label": "miet-check.de, 2026", "url": "https://www.miet-check.de/mietspiegel/bonn/"}
+   },
+   "official": {"short": "official Mietspiegel", "label": "Bonn Mietspiegel 2026 (official, existing contracts) with online calculator", "url": "https://www.bonn.de/themen-entdecken/soziales-gesellschaft/mietspiegel-2026.php"},
+   "city": [{"v": 12.13, "s": "is24"}, {"v": 12.43, "s": "is24"}, {"v": 14.02, "s": "mietcheck"}],
+   "areas": {
+    "Südstadt": [{"v": 13.50, "s": "is24"}, {"v": 14.06, "s": "immoportal"}],
+    "Poppelsdorf": [{"v": 14.24, "s": "immoportal"}],
+    "Kessenich": [{"v": 14.16, "s": "immoportal"}],
+    "Endenich": [{"v": 14.06, "s": "immoportal"}, {"v": 14.53, "s": "mietcheck"}],
+    "Gronau": [{"v": 15.05, "s": "mietcheck"}],
+    "Dransdorf": [{"v": 14.54, "s": "mietcheck"}],
+    "Beuel-Mitte": [{"v": 13.90, "s": "immoportal"}],
+    "Godesberg-Nord": [{"v": 13.91, "s": "immoportal"}],
+    "Alt-Godesberg": [{"v": 13.39, "s": "immoportal"}],
+    "Bad Godesberg": [{"v": 11.85, "s": "is24"}, {"v": 12.14, "s": "is24"}],
+    "Beuel": [{"v": 11.70, "s": "is24"}, {"v": 12.04, "s": "is24"}]
+   }
+  },
+  "koeln": {
+   "name": "Köln",
+   "sources": {
+    "stadt": {"label": "Stadt Köln, Mietwohnungsangebot 2025 (median)", "url": "https://www.stadt-koeln.de/mediaasset/content/pdf15/statistik-bauen-und-wohnen/ksn_9_2026_das_mietwohnungsangebot_in_koeln_2025.pdf"},
+    "is24": {"label": "ImmoScout24, 2026 (Stadtbezirk)", "url": "https://www.immobilienscout24.de/immobilienpreise/nordrhein-westfalen/koeln/mietspiegel"},
+    "immoportal": {"label": "Immoportal, 2026", "url": "https://www.immoportal.com/mietspiegel/koeln"},
+    "mietcheck": {"label": "miet-check.de, 2026", "url": "https://www.miet-check.de/mietspiegel/Koeln/"}
+   },
+   "official": {"short": "Stadt Köln rent statistics", "label": "Stadt Köln: Das Mietwohnungsangebot in Köln 2025", "url": "https://www.stadt-koeln.de/mediaasset/content/pdf15/statistik-bauen-und-wohnen/ksn_9_2026_das_mietwohnungsangebot_in_koeln_2025.pdf"},
+   "city": [{"v": 14.70, "s": "stadt"}, {"v": 14.81, "s": "immoportal"}, {"v": 15.14, "s": "mietcheck"}],
+   "areas": {
+    "Innenstadt": [{"v": 16.40, "s": "is24"}],
+    "Lindenthal": [{"v": 14.92, "s": "is24"}],
+    "Ehrenfeld": [{"v": 14.52, "s": "is24"}, {"v": 19.26, "s": "immoportal"}],
+    "Nippes": [{"v": 14.03, "s": "is24"}, {"v": 14.26, "s": "mietcheck"}, {"v": 18.35, "s": "immoportal"}],
+    "Rodenkirchen": [{"v": 13.89, "s": "is24"}],
+    "Kalk": [{"v": 12.60, "s": "is24"}],
+    "Mülheim": [{"v": 12.53, "s": "is24"}],
+    "Porz": [{"v": 12.14, "s": "is24"}],
+    "Chorweiler": [{"v": 12.06, "s": "is24"}],
+    "Neuehrenfeld": [{"v": 20.90, "s": "stadt"}],
+    "Altstadt-Süd": [{"v": 19.25, "s": "immoportal"}],
+    "Neustadt-Nord": [{"v": 19.13, "s": "immoportal"}],
+    "Deutz": [{"v": 16.82, "s": "mietcheck"}, {"v": 18.61, "s": "immoportal"}],
+    "Sülz": [{"v": 14.87, "s": "mietcheck"}],
+    "Poll": [{"v": 14.48, "s": "mietcheck"}],
+    "Merheim": [{"v": 14.26, "s": "mietcheck"}],
+    "Fühlingen": [{"v": 12.17, "s": "mietcheck"}]
+   }
+  }
  }
 }

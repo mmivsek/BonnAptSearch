@@ -1,6 +1,6 @@
 # Bonn Apartment Map
 
-Static web app (plain HTML/JS + Leaflet, no build step) for comparing apartments in Bonn.
+Static web app (plain HTML/JS + Leaflet, no build step) for comparing apartments in Bonn and Köln.
 Served by GitHub Pages from this branch: https://mmivsek.github.io/BonnAptSearch/
 See README.md for features and data sources.
 
@@ -14,7 +14,9 @@ or asks to "add this apartment":
    and a few short notes worth keeping (floor, balcony, Kaution, EBK, pets …).
    - If only warm rent and Nebenkosten are given, cold = warm − Nebenkosten (− Heizkosten if listed separately).
    - If the street is hidden (ImmoScout: "Die vollständige Adresse … vom Anbieter"), use what is shown,
-     e.g. "Beuel-Mitte, 53225 Bonn", and pass `--approx`.
+     e.g. "Beuel-Mitte, 53225 Bonn" or "Ehrenfeld, 50823 Köln", and pass `--approx`.
+   - If the street is given without a house number, use the street ("Bataverweg, 53117 Bonn") without `--approx`
+     and mention it in the summary.
    - Never guess numbers that are not in the listing; leave them out.
 2. Build the link with the script (do not hand-encode it):
    ```bash
@@ -31,6 +33,8 @@ browser and their private sync gist, and the link is how they get there.
 
 - Data files in `data/` are rebuilt weekly by `.github/workflows/refresh-data.yml`
   (POIs + transport lines from the Geofabrik OSM extract, stations from gtfs.de GTFS).
+  The data covers Bonn and Köln; `REGIONS` in app.js holds the per-city settings (key station = direct trains to
+  the other city, heatmap box). Bounding boxes in the three build scripts and `CFG.bbox` must stay in sync.
   Hand-curated: `data/gym_prices.json`, `data/rents.json`.
 - Test locally with `python3 -m http.server 8000`.
 - Pushing changes to `scripts/**` or `data/gym_prices.json` triggers the data workflow.

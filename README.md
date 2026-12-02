@@ -1,21 +1,22 @@
-# Bonn Apartment Map
+# Bonn & Köln Apartment Map
 
-A web map for apartment hunting in Bonn. Add an apartment and see what's in walking distance, how long the commute is, and whether the rent is fair.
+A web map for apartment hunting in Bonn and Köln. Add an apartment and see what's in walking distance, how long the commute is, and whether the rent is fair.
 
 ## Features
 
 **Per apartment**
-- Walking areas (5 / 10 / 15 min) and real walking times to the nearest discounter, gym (with approx. price), train station with direct trains to Köln/Düsseldorf, Stadtbahn stop, supermarket and pharmacy
+- Walking areas (5 / 10 / 15 min) and real walking times to the nearest discounter, gym (with approx. price), train station with direct trains to the other city (Bonn → Köln, Köln → Bonn Hbf) and Düsseldorf, Stadtbahn stop, supermarket and pharmacy
 - *More nearby*: bakery, family doctor, park, Packstation/post office, kiosk
 - Commute to work by public transport (arrive by 09:00 on a weekday), bike and on foot; tap a line in the journey to see it on the map
-- Evening/weekend: last direct train back from Köln, weekend frequency, and the connection home from Köln Hbf after 00:30 on a Friday night
+- Evening/weekend: last direct train back from the other city, weekend frequency, and the connection home from Köln Hbf after 00:30 on a Friday night
 - Rent check: cold €/m² vs. typical asking rents in the Stadtteil (below typical / typical / above typical)
 - A 0–100 score weighted by your priorities (⋯ → Settings), and a compare table
 
 **Map**
 - Layers: discounters (filter by chain), gyms (studios hidden by default, filter by known price / max price), train stations, supermarkets, Stadtbahn stops, pharmacies, bakeries, family doctors, parks, Packstation & post, kiosks
 - Transport lines: trains/S-Bahn/Stadtbahn and buses; tap a line to highlight it with its stops
-- Neighbourhood heatmap: Bonn coloured by your priorities, to see which districts to search in
+- Neighbourhood heatmap: Bonn and Köln coloured by your priorities, to see which districts to search in
+- Bonn / Köln buttons on the map jump between the two cities; address search prefers the city you are looking at
 
 **Quick add from a listing**
 - *📋 Paste listing text*: copy the ad text from ImmoScout24, Kleinanzeigen, Immowelt or WG-Gesucht and paste it; address, cold/warm rent, m², rooms and availability are filled in.
@@ -53,7 +54,7 @@ OSM has no prices. `data/gym_prices.json` maps gym chains to their cheapest plan
 
 ## Updating rents
 
-`data/rents.json` holds typical asking rents (Kaltmiete €/m²) per Stadtteil from several portals. Area names must match the OSM Stadtteil name (as shown in the app, e.g. "Beuel-Mitte"). Add values as `{"v": 13.5, "s": "is24"}`.
+`data/rents.json` holds typical asking rents (Kaltmiete €/m²) per region (`bonn`, `koeln`) and Stadtteil or Stadtbezirk, from several portals. Area names must match the OSM Stadtteil or Stadtbezirk name (as shown in the app, e.g. "Beuel-Mitte", "Neustadt-Nord", "Ehrenfeld"). Add values as `{"v": 13.5, "s": "is24"}`; `s` refers to that region's `sources`.
 
 ## Development
 

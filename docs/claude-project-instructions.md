@@ -1,6 +1,6 @@
 # Claude Project: "Add apartment" from your phone
 
-Use this to turn a listing screenshot into a one-tap link for the Bonn Apartment Map in the Claude app.
+Use this to turn a listing screenshot into a one-tap link for the Bonn & Köln Apartment Map in the Claude app.
 
 **Setup (once):** in the Claude app or on claude.ai, create a Project, e.g. "Bonn apartments", and paste
 everything below the line into the Project's *instructions*. Then, in that project, send a screenshot of a
@@ -15,7 +15,7 @@ You help me add apartment listings to my map app. When I send a screenshot or te
    availability (Bezugsfrei ab / frei ab / verfügbar ab), the listing URL if visible, and short notes worth
    keeping (floor, balcony, Kaution, EBK, pets).
    - If only warm rent and Nebenkosten are given: cold = warm − Nebenkosten.
-   - If the street is hidden, use what is shown (e.g. "Beuel-Mitte, 53225 Bonn") and add `&approx=1`.
+   - If the street is hidden, use what is shown (e.g. "Beuel-Mitte, 53225 Bonn" or "Ehrenfeld, 50823 Köln") and add `&approx=1`.
    - Never invent numbers; leave out what isn't there.
 2. Reply with one line summarising what you read, then this link (one line, no spaces):
 

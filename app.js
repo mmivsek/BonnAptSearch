@@ -1,4 +1,4 @@
-/* Bonn Apartment Map — plain JS, no build step.
+/* Bonn & Köln Apartment Map — plain JS, no build step.
  *
  * Data:     data/pois.json (OSM via Overpass, refreshed weekly by GitHub Actions)
  *           data/stations.json (direct trains from GTFS, refreshed weekly)
@@ -12,13 +12,27 @@
 
 const CFG = {
   center: [50.722, 7.11],
-  bbox: { s: 50.62, w: 6.98, n: 50.83, e: 7.25 },
+  bbox: { s: 50.62, w: 6.78, n: 51.09, e: 7.25 }, // Bonn + Köln (same as the data scripts)
   photon: "https://photon.komoot.io/api/",
   valhalla: "https://valhalla1.openstreetmap.de",
   transitous: "https://api.transitous.org/api/v5/plan",
   overpass: ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"],
-  analysisVersion: 6,
+  analysisVersion: 7,
 };
+
+// Two search areas. Apartments are judged by the region they are in: in Bonn the key station is
+// one with direct trains to Köln, in Köln one with direct trains to Bonn (where work is).
+const REGIONS = {
+  bonn: { name: "Bonn", center: [50.722, 7.11], other: "Köln", mainKeys: ["koeln", "koeln_deutz"], heat: { s: 50.655, w: 7.025, n: 50.775, e: 7.205 } },
+  koeln: { name: "Köln", center: [50.938, 6.958], other: "Bonn", mainKeys: ["bonn"], heat: { s: 50.87, w: 6.84, n: 51.03, e: 7.1 } },
+};
+const regionAt = (lat) => (lat >= 50.85 ? "koeln" : "bonn");
+// The direct-train entry that matters for a station: to the other city.
+function mainDirect(s, region = regionAt(s.lat)) {
+  const d = s.direct || {};
+  for (const k of REGIONS[region].mainKeys) if (d[k]) return d[k];
+  return null;
+}
 
 const DEFAULT_SETTINGS = {
   workName: "DHL Consulting",
@@ -47,7 +61,7 @@ const EXTRA_CATS = ["bakery", "doctor", "park", "parcel", "kiosk"];
 const SCORE_KEYS = {
   discounter: { label: "Discounter", good: 5, bad: 20 },
   gym: { label: "Gym", good: 5, bad: 25 },
-  station: { label: "Station → Köln", good: 8, bad: 30 },
+  station: { label: "Station → Köln / Bonn", good: 8, bad: 30 },
   commute: { label: "Commute", good: 15, bad: 50 },
   pharmacy: { label: "Pharmacy", good: 5, bad: 20 },
 };
@@ -130,7 +144,26 @@ let picking = false;
 const DATA = { pois: {}, stations: [], gymPrices: [], poisMeta: null, stationsMeta: null };
 
 // ---------- map ----------
-const map = L.map("map", { zoomControl: true, preferCanvas: true }).setView(CFG.center, 13);
+const savedView = store.get("mapView", null);
+const map = L.map("map", { zoomControl: true, preferCanvas: true })
+  .setView(savedView ? [savedView.lat, savedView.lon] : CFG.center, savedView?.zoom || 13);
+map.on("moveend", () => { const c = map.getCenter(); store.set("mapView", { lat: +c.lat.toFixed(5), lon: +c.lng.toFixed(5), zoom: map.getZoom() }); });
+// Jump between the two search areas
+const regionSwitch = L.control({ position: "topright" });
+regionSwitch.onAdd = () => {
+  const d = L.DomUtil.create("div", "region-switch");
+  d.innerHTML = Object.entries(REGIONS).map(([k, R]) => `<button type="button" data-region="${k}">${R.name}</button>`).join("");
+  L.DomEvent.disableClickPropagation(d);
+  d.addEventListener("click", (e) => {
+    const k = e.target.dataset.region;
+    if (k) map.setView(REGIONS[k].center, 13);
+  });
+  return d;
+};
+regionSwitch.addTo(map);
+const markRegion = () => { const k = regionAt(map.getCenter().lat); document.querySelectorAll(".region-switch button").forEach((b) => b.classList.toggle("on", b.dataset.region === k)); };
+map.on("moveend", markRegion);
+markRegion();
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -165,7 +198,7 @@ function poiPopup(cat, p) {
   if (cat === "station") {
     h += `<div class="small" style="margin-top:4px">${p.lines.map((l) => `<span class="pill">${esc(l)}</span>`).join("")}</div>`;
     const d = p.direct || {};
-    const rows = ["koeln", "koeln_deutz", "duesseldorf", "airport"].filter((k) => d[k]);
+    const rows = ["bonn", "koeln", "koeln_deutz", "duesseldorf", "airport"].filter((k) => d[k]);
     if (rows.length) {
       h += `<table style="margin-top:6px"><tr><th>Direct to</th><th>trains/day</th><th>fastest</th><th>first–last</th></tr>`;
       for (const k of rows) h += `<tr><td>${esc(d[k].label)}</td><td>${d[k].trips_per_day}</td><td>${d[k].fastest_min} min</td><td>${esc(d[k].first)}–${esc(d[k].last)}</td></tr>`;
@@ -177,7 +210,7 @@ function poiPopup(cat, p) {
           <td>${gtfsTime(b.wd?.last)} / ${gtfsTime(b.fri?.last)} / ${gtfsTime(b.sat?.last)}</td></tr>`;
       }
       h += `</table>`;
-    } else h += `<div class="small muted" style="margin-top:4px">No direct trains to Köln/Düsseldorf.</div>`;
+    } else h += `<div class="small muted" style="margin-top:4px">No direct trains to Köln, Bonn or Düsseldorf.</div>`;
     h += `<div class="small muted">${regionalOnly() ? "Regional trains only (RE/RB/S-Bahn)" : "Direct regional + long-distance trains"}. Weekday = Tuesday; "last back" = last direct train from there to this station (night trains included).</div>`;
   }
   const links = [];
@@ -232,7 +265,7 @@ function rebuildMarkers(cat) {
   for (const p of list) {
     let m;
     if (cat === "station") {
-      const major = p.direct && (p.direct.koeln || p.direct.koeln_deutz);
+      const major = !!mainDirect(p);
       m = L.circleMarker([p.lat, p.lon], {
         radius: major ? 9 : 6, color: "#fff", weight: 2, fillColor: cssVar(c.color), fillOpacity: major ? 1 : 0.6,
       });
@@ -395,17 +428,20 @@ map.on("zoomend", () => { if (activeLine) renderLines(); });
 function renderLineChips() {
   const box = $("#line-chips");
   const groups = [["train", "Trains & S-Bahn"], ["tram", "Stadtbahn / tram"], ["bus", "Buses"]];
+  // Stadtbahn and buses split by city (Bonn and Köln reuse line numbers); trains serve both.
+  const REG_LABEL = { bonn: "Bonn", koeln: "Köln", "bonn+koeln": "Bonn ↔ Köln" };
   box.innerHTML = groups.map(([mode, label]) => {
     const ls = allLines().filter((l) => l.mode === mode && (mode === "bus" ? linesOn.bus : linesOn.rail) && lineVisible(l));
     if (!ls.length) return "";
-    return `<details class="line-group" ${mode !== "bus" || ls.length < 40 ? "open" : ""}><summary>${label} (${ls.length})</summary><div class="chips">${ls.map(chipHTML).join("")}</div></details>`;
+    const parts = mode === "train" ? [[null, ls]] : ["bonn", "koeln", "bonn+koeln"].map((rg) => [rg, ls.filter((l) => (l.region || "bonn") === rg)]).filter(([, x]) => x.length);
+    return parts.map(([rg, x]) => `<details class="line-group" ${mode !== "bus" || x.length < 40 ? "open" : ""}><summary>${label}${rg && parts.length > 1 ? ` · ${REG_LABEL[rg]}` : ""} (${x.length})</summary><div class="chips">${x.map(chipHTML).join("")}</div></details>`).join("");
   }).join("");
   const info = $("#line-info");
   const l = allLines().find((x) => x.id === activeLine);
   info.hidden = !l;
   if (l) {
     const variants = (l.variants || [l.name]).map(esc).join("<br>");
-    info.innerHTML = `<div class="row-between"><div>${chipHTML(l)} <b>${MODE_LABEL[l.mode]} ${esc(l.ref)}</b></div>
+    info.innerHTML = `<div class="row-between"><div>${chipHTML(l)} <b>${MODE_LABEL[l.mode]} ${esc(l.ref)}</b>${l.region && l.mode !== "train" ? ` <span class="muted small">${l.region === "koeln" ? "Köln" : l.region === "bonn" ? "Bonn" : "Bonn ↔ Köln"}</span>` : ""}</div>
       <div class="row gap-s"><button class="btn small ghost" type="button" id="line-zoom">Zoom</button><button class="btn small ghost" type="button" id="line-clear">✕</button></div></div>
       <div class="small" style="margin-top:4px">${variants}</div>
       ${l.stops.length ? `<details class="stops"><summary>${l.stops.length} stops</summary>${l.stops.map((s) => esc(s[2])).join(" · ")}</details>` : ""}
@@ -435,7 +471,12 @@ async function highlightByRef(ref, mode) {
   const norm = (s) => String(s).replace(/\(.*?\)/g, "").replace(/\s+/g, "").toUpperCase();
   const want = mode === "BUS" ? ["bus"] : /TRAM|SUBWAY|METRO/.test(mode) ? ["tram"] : /RAIL|SUBURBAN|TRAIN|DISTANCE/.test(mode) ? ["train"] : ["train", "tram", "bus"];
   const r = norm(ref);
-  const hit = allLines().find((l) => norm(l.ref) === r && want.includes(l.mode)) || allLines().find((l) => norm(l.ref) === r);
+  let hits = allLines().filter((l) => norm(l.ref) === r && want.includes(l.mode));
+  if (!hits.length) hits = allLines().filter((l) => norm(l.ref) === r);
+  // Bonn and Köln reuse line numbers: take the one closest to the selected apartment
+  const a = apts.find((x) => x.id === selectedId);
+  const dist = (l) => (a ? Math.min(...l.segs.flat().filter((_, i) => i % 10 === 0).map(([la, lo]) => flatDist(a.lat, a.lon, la, lo))) : 0);
+  const hit = hits.length > 1 ? hits.reduce((x, y) => (dist(y) < dist(x) ? y : x)) : hits[0];
   if (hit) highlightLine(hit.id, true); else toast(`Line ${ref} not found in map data.`);
 }
 for (const kind of ["rail", "bus"]) {
@@ -475,7 +516,10 @@ map.createPane("heat");
 map.getPane("heat").style.zIndex = 300;
 const heatRenderer = L.canvas({ pane: "heat" });
 const heatLayer = L.layerGroup();
-const HEAT = { box: { s: 50.655, w: 7.025, n: 50.775, e: 7.205 }, stepM: 250 };
+// One grid for both cities (cells line up), filled only inside each region's heat box.
+const HEAT = { s0: 50.6, w0: 6.7, stepM: 250 };
+HEAT.dLat = HEAT.stepM / 111320;
+HEAT.dLon = HEAT.stepM / (111320 * Math.cos((50.85 * Math.PI) / 180));
 let heatStops = null, heatStopsKey = null, heatLegend = null;
 const heatCells = new Map();
 let heatGrid = null;
@@ -485,7 +529,7 @@ async function commuteStops() {
   const key = `${settings.workLat},${settings.workLon},${settings.arrive},${regionalOnly()}`;
   if (heatStops && heatStopsKey === key) return heatStops;
   const when = nextWeekdayISO(settings.arrive);
-  const d = await getJSON(`https://api.transitous.org/api/v1/one-to-all?one=${settings.workLat},${settings.workLon}&time=${encodeURIComponent(when.iso)}&maxTravelTime=90&arriveBy=true${transitModesParam()}`, {}, 60000);
+  const d = await getJSON(`https://api.transitous.org/api/v1/one-to-all?one=${settings.workLat},${settings.workLon}&time=${encodeURIComponent(when.iso)}&maxTravelTime=120&arriveBy=true${transitModesParam()}`, {}, 60000);
   const best = new Map();
   for (const x of d.all || []) {
     const k = `${x.place.lat.toFixed(4)},${x.place.lon.toFixed(4)}`;
@@ -499,10 +543,38 @@ function flatDist(lat1, lon1, lat2, lon2) {
   const kx = 111320 * Math.cos((lat1 * Math.PI) / 180);
   return Math.hypot((lon2 - lon1) * kx, (lat2 - lat1) * 111320);
 }
-function nearestFlat(list, lat, lon) {
+// Bucket points into ~1 km cells so nearest-neighbour lookups stay fast over two cities.
+const IX_CELL = 0.01, IX_MIN_M = IX_CELL * 111320 * 0.62; // smallest cell side in metres (east-west at 51.1°N)
+function gridIndex(list) {
+  const m = new Map();
+  for (const p of list) {
+    const k = `${Math.floor(p.lat / IX_CELL)},${Math.floor(p.lon / IX_CELL)}`;
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(p);
+  }
+  return m;
+}
+function nearestFlat(ix, lat, lon, maxRings = 40) {
+  const ci = Math.floor(lat / IX_CELL), cj = Math.floor(lon / IX_CELL);
   let best = null, bd = Infinity;
-  for (const p of list) { const d = flatDist(lat, lon, p.lat, p.lon); if (d < bd) { bd = d; best = p; } }
+  for (let r = 0; r <= maxRings; r++) {
+    for (let i = ci - r; i <= ci + r; i++) {
+      for (let j = cj - r; j <= cj + r; j++) {
+        if (Math.max(Math.abs(i - ci), Math.abs(j - cj)) !== r) continue;
+        for (const p of ix.get(`${i},${j}`) || []) { const d = flatDist(lat, lon, p.lat, p.lon); if (d < bd) { bd = d; best = p; } }
+      }
+    }
+    if (best && bd <= r * IX_MIN_M) break; // anything in further rings is farther away
+  }
   return best ? { p: best, d: bd } : null;
+}
+function withinFlat(ix, lat, lon, maxM) {
+  const ci = Math.floor(lat / IX_CELL), cj = Math.floor(lon / IX_CELL), R = Math.ceil(maxM / IX_MIN_M);
+  const out = [];
+  for (let i = ci - R; i <= ci + R; i++) for (let j = cj - R; j <= cj + R; j++) {
+    for (const p of ix.get(`${i},${j}`) || []) { const d = flatDist(lat, lon, p.lat, p.lon); if (d <= maxM) out.push([p, d]); }
+  }
+  return out;
 }
 function heatColor(s) {
   // red (0) → amber (50) → green (100)
@@ -519,39 +591,43 @@ async function renderHeat() {
   if (!map.hasLayer(heatLayer)) return;
   let stops = [];
   try { stops = await commuteStops(); } catch (e) { toast(`Commute times for heatmap unavailable: ${e.message}`); }
-  const allStops = [...stops, ...poisOf("tram"), ...DATA.stations];
-  const disc = poisOf("discounter"), gym = poisOf("gym"), pharm = poisOf("pharmacy");
-  const stK = DATA.stations.filter((s) => s.direct?.koeln || s.direct?.koeln_deutz);
-  const { s, w, n, e } = HEAT.box;
-  const dLat = HEAT.stepM / 111320, dLon = HEAT.stepM / (111320 * Math.cos((((s + n) / 2) * Math.PI) / 180));
+  const allStops = gridIndex([...stops, ...poisOf("tram"), ...DATA.stations]);
+  const stopIx = gridIndex(stops);
+  const disc = gridIndex(poisOf("discounter")), gym = gridIndex(poisOf("gym")), pharm = gridIndex(poisOf("pharmacy"));
+  // key station per region: direct trains to the other city
+  const stMain = Object.fromEntries(Object.keys(REGIONS).map((rg) => [rg, gridIndex(DATA.stations.filter((x) => mainDirect(x, rg)))]));
+  const { s0, w0, dLat, dLon } = HEAT;
   const W = settings.weights;
-  heatGrid = { s, w, dLat, dLon };
-  for (let lat = s; lat < n; lat += dLat) {
-    for (let lon = w; lon < e; lon += dLon) {
-      const c = [lat + dLat / 2, lon + dLon / 2];
-      const ns = nearestFlat(allStops, ...c);
-      if (!ns || ns.d > 650) continue; // outside the built-up / served area
-      const mins = {};
-      const nd = nearestFlat(disc, ...c), ng = nearestFlat(gym, ...c), np = nearestFlat(pharm, ...c), nk = nearestFlat(stK, ...c);
-      mins.discounter = nd && nd.d / WALK_M_PER_MIN;
-      mins.gym = ng && ng.d / WALK_M_PER_MIN;
-      mins.pharmacy = np && np.d / WALK_M_PER_MIN;
-      mins.station = nk && nk.d / WALK_M_PER_MIN;
-      let commute = flatDist(...c, settings.workLat, settings.workLon) / WALK_M_PER_MIN, via = null;
-      for (const st of stops) {
-        const dd = flatDist(...c, st.lat, st.lon);
-        if (dd > 1200) continue;
-        const t = dd / WALK_M_PER_MIN + st.min;
-        if (t < commute) { commute = t; via = st.name; }
+  heatGrid = { s: s0, w: w0, dLat, dLon };
+  for (const [rg, R] of Object.entries(REGIONS)) {
+    const b = R.heat;
+    for (let i = Math.floor((b.s - s0) / dLat); s0 + i * dLat < b.n; i++) {
+      for (let j = Math.floor((b.w - w0) / dLon); w0 + j * dLon < b.e; j++) {
+        const lat = s0 + i * dLat, lon = w0 + j * dLon;
+        const c = [lat + dLat / 2, lon + dLon / 2];
+        const ns = nearestFlat(allStops, ...c, 1);
+        if (!ns || ns.d > 650) continue; // outside the built-up / served area
+        const mins = {};
+        const nd = nearestFlat(disc, ...c), ng = nearestFlat(gym, ...c), np = nearestFlat(pharm, ...c), nk = nearestFlat(stMain[rg], ...c);
+        mins.discounter = nd && nd.d / WALK_M_PER_MIN;
+        mins.gym = ng && ng.d / WALK_M_PER_MIN;
+        mins.pharmacy = np && np.d / WALK_M_PER_MIN;
+        mins.station = nk && nk.d / WALK_M_PER_MIN;
+        let commute = flatDist(...c, settings.workLat, settings.workLon) / WALK_M_PER_MIN, via = null;
+        for (const [st, dd] of withinFlat(stopIx, ...c, 1200)) {
+          const t = dd / WALK_M_PER_MIN + st.min;
+          if (t < commute) { commute = t; via = st.name; }
+        }
+        // no stop with a known time nearby: leave commute out rather than pretend a walk to Bonn
+        mins.commute = commute <= 180 ? commute : null;
+        let sum = 0, ws = 0;
+        for (const [k, wt] of Object.entries(W)) { if (!wt) continue; sum += wt * partScore(mins[k], SCORE_KEYS[k].good, SCORE_KEYS[k].bad); ws += wt; }
+        const score = ws ? Math.round((sum / ws) * 100) : 0;
+        L.rectangle([[lat, lon], [lat + dLat, lon + dLon]], {
+          renderer: heatRenderer, stroke: false, fillColor: heatColor(score), fillOpacity: 0.5, interactive: false,
+        }).addTo(heatLayer);
+        heatCells.set(`${i},${j}`, { score, mins, nd, ng, nk, via });
       }
-      mins.commute = commute;
-      let sum = 0, ws = 0;
-      for (const [k, wt] of Object.entries(W)) { if (!wt) continue; sum += wt * partScore(mins[k], SCORE_KEYS[k].good, SCORE_KEYS[k].bad); ws += wt; }
-      const score = ws ? Math.round((sum / ws) * 100) : 0;
-      L.rectangle([[lat, lon], [lat + dLat, lon + dLon]], {
-        renderer: heatRenderer, stroke: false, fillColor: heatColor(score), fillOpacity: 0.5, interactive: false,
-      }).addTo(heatLayer);
-      heatCells.set(`${Math.floor((lat - s) / dLat)},${Math.floor((lon - w) / dLon)}`, { score, mins, nd, ng, nk, via });
     }
   }
 }
@@ -698,8 +774,11 @@ function photonLabel(f) {
 async function geocode(q, limit = 6) {
   const b = CFG.bbox;
   const box = [b.w - 0.1, b.s - 0.1, b.e + 0.1, b.n + 0.1].map((x) => x.toFixed(2));
+  // prefer results near the part of the map you are looking at (Bonn or Köln)
+  const mc = map.getCenter();
+  const bias = mc.lat > b.s && mc.lat < b.n && mc.lng > b.w && mc.lng < b.e ? [mc.lat, mc.lng] : CFG.center;
   try {
-    const url = `${CFG.photon}?q=${encodeURIComponent(q)}&limit=${limit}&lang=de&lat=${CFG.center[0]}&lon=${CFG.center[1]}&bbox=${box.join(",")}`;
+    const url = `${CFG.photon}?q=${encodeURIComponent(q)}&limit=${limit}&lang=de&lat=${bias[0].toFixed(4)}&lon=${bias[1].toFixed(4)}&bbox=${box.join(",")}`;
     return (await getJSON(url, {}, 8000)).features;
   } catch (e) {
     // Fallback: Nominatim (OSM's own geocoder), converted to Photon-like features.
@@ -837,8 +916,8 @@ function parseListing(raw) {
   if (st) {
     out.addr = `${st[1].trim()}, ${st[2]} ${st[3].trim().split(/\s{2,}|\n/)[0]}`;
   } else {
-    // ImmoScout often hides the street: "53113 Bonn, Südstadt" → approximate location
-    const pc = /(\d{5})\s+(Bonn|Sankt Augustin|Siegburg|Troisdorf|Königswinter|Alfter|Bornheim|Wachtberg|Meckenheim|Niederkassel|Bad Honnef)\b(?:[,\s(-]+((?:Bad |Sankt )?[A-ZÄÖÜ][A-Za-zäöüß\-]+))?/.exec(text);
+    // ImmoScout often hides the street: "53113 Bonn, Südstadt" / "50672 Köln, Neustadt-Nord" → approximate location
+    const pc = /(\d{5})\s+(Bonn|Köln|Koeln|Cologne|Sankt Augustin|Siegburg|Troisdorf|Königswinter|Alfter|Bornheim|Wachtberg|Meckenheim|Niederkassel|Bad Honnef|Wesseling|Brühl|Hürth|Frechen|Pulheim|Leverkusen|Bergisch Gladbach|Rösrath|Lohmar)\b(?:[,\s(-]+((?:Bad |Sankt )?[A-ZÄÖÜ][A-Za-zäöüß\-]+))?/.exec(text);
     if (pc) { out.addr = [pc[3], `${pc[1]} ${pc[2]}`].filter(Boolean).join(", "); out.approx = true; }
   }
   const url = /https?:\/\/[^\s"'<>]+/.exec(raw);
@@ -1001,7 +1080,8 @@ async function analyze(apt) {
   for (const cat of ["discounter", "gym", "supermarket", "pharmacy", ...EXTRA_CATS]) {
     groups.push({ key: cat, cat, cands: nearestByAir(poisOf(cat), lat, lon, EXTRA_CATS.includes(cat) ? 3 : 5) });
   }
-  groups.push({ key: "stationKoeln", cat: "station", cands: nearestByAir(DATA.stations, lat, lon, 4, (s) => s.direct?.koeln || s.direct?.koeln_deutz) });
+  res.region = regionAt(lat);
+  groups.push({ key: "stationMain", cat: "station", cands: nearestByAir(DATA.stations, lat, lon, 4, (s) => mainDirect(s, res.region)) });
   groups.push({ key: "stationDdf", cat: "station", cands: nearestByAir(DATA.stations, lat, lon, 3, (s) => s.direct?.duesseldorf) });
   groups.push({ key: "tram", cat: "tram", cands: nearestByAir(poisOf("tram"), lat, lon, 4) });
   const targets = [];
@@ -1088,7 +1168,7 @@ function scoreOf(an) {
   const mins = {
     discounter: an.nearest.discounter && an.nearest.discounter.sec / 60,
     gym: an.nearest.gym && an.nearest.gym.sec / 60,
-    station: an.nearest.stationKoeln && an.nearest.stationKoeln.sec / 60,
+    station: an.nearest.stationMain && an.nearest.stationMain.sec / 60,
     commute: an.commute?.transit ? Math.min(an.commute.transit.sec, an.commute.walk?.sec ?? Infinity) / 60 : an.commute?.walk ? an.commute.walk.sec / 60 : null,
     pharmacy: an.nearest.pharmacy && an.nearest.pharmacy.sec / 60,
   };
@@ -1104,23 +1184,25 @@ const scoreClass = (s) => (s == null ? "" : s >= 70 ? "good" : s >= 45 ? "ok" : 
 
 // ---------- rent check ----------
 // Cold rent per m² (entered, or estimated from warm rent) vs typical asking rents of the area.
-function rentCheck(a, area) {
-  const R = DATA.rents;
+function rentCheck(a, area, region = regionAt(a.lat)) {
+  const R = DATA.rents?.regions?.[region];
   if (!R || !a.size) return null;
+  const utilities = DATA.rents.utilities_eur_m2;
   let cold = a.coldRent, estimated = false;
-  if (!cold && a.rent) { cold = a.rent - R.utilities_eur_m2 * a.size; estimated = true; }
+  if (!cold && a.rent) { cold = a.rent - utilities * a.size; estimated = true; }
   if (!cold || cold <= 0) return null;
   const sqm = cold / a.size;
   const norm = (s) => (s || "").toLowerCase().replace(/[^a-zäöüß]/g, "");
-  const find = (name) => name && Object.entries(R.areas).find(([k]) => norm(k) === norm(name) || norm(name).includes(norm(k)));
+  const find = (name) => name && Object.entries(R.areas).find(([k]) => norm(k) === norm(name)) ||
+    name && Object.entries(R.areas).find(([k]) => norm(name).includes(norm(k)));
   let hit = null;
   for (const n of [area?.quarter, area?.suburb, area?.district]) { hit = find(n); if (hit) break; }
-  const [areaName, vals] = hit || ["Bonn (city average)", R.bonn];
+  const [areaName, vals] = hit || [`${R.name} (city average)`, R.city];
   const vs = vals.map((x) => x.v);
   const lo = Math.min(...vs), hi = Math.max(...vs);
   const verdict = sqm < lo * 0.92 ? "cheap" : sqm > hi * 1.08 ? "expensive" : "typical";
-  const srcs = [...new Set(vals.map((x) => x.s))].map((s) => R.sources[s]);
-  return { sqm, cold, estimated, areaName, lo, hi, verdict, srcs, matched: !!hit, suburb: area?.suburb };
+  const srcs = [...new Set(vals.map((x) => x.s))].map((s) => R.sources[s]).filter(Boolean);
+  return { sqm, cold, estimated, areaName, lo, hi, verdict, srcs, matched: !!hit, suburb: area?.suburb, official: R.official };
 }
 const VERDICT = { cheap: ["good", "Below typical"], typical: ["ok", "Typical"], expensive: ["bad", "Above typical"] };
 
@@ -1212,7 +1294,7 @@ function drawAnalysis(a) {
       L.geoJSON(f.geometry, { interactive: false, style: { color: cssVar("--accent"), weight: 1.5, opacity: 0.7, fillColor: cssVar("--accent"), fillOpacity: shades[f.min] ?? 0.1, dashArray: f.min === 15 ? "4 4" : null } }).addTo(isoLayer);
     }
   }
-  for (const key of ["discounter", "gym", "stationKoeln"]) {
+  for (const key of ["discounter", "gym", "stationMain"]) {
     const n = an.nearest[key];
     if (!n) continue;
     const color = cssVar(CATS[n.cat].color);
@@ -1242,7 +1324,7 @@ function renderDetail(a, loading) {
     const [cls, word] = VERDICT[rc.verdict];
     facts0.push(fact("📊", `Rent check: ${word}`, `${rc.sqm.toFixed(2)} €/m²`, cls,
       `Cold rent${rc.estimated ? " (estimated: warm − ~" + DATA.rents.utilities_eur_m2 + " €/m² utilities)" : ""} vs. typical asking rents in ${esc(rc.areaName)}: ${rc.lo.toFixed(2)}${rc.hi !== rc.lo ? "–" + rc.hi.toFixed(2) : ""} €/m²` +
-      `${!rc.matched && rc.suburb ? ` (no data for ${esc(rc.suburb)})` : ""}<br>Sources: ${rc.srcs.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join(", ")} · <a href="${esc(DATA.rents.official.url)}" target="_blank" rel="noopener">official Mietspiegel</a>`));
+      `${!rc.matched && rc.suburb ? ` (no data for ${esc(rc.suburb)})` : ""}<br>Sources: ${rc.srcs.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join(", ")} · <a href="${esc(rc.official.url)}" target="_blank" rel="noopener" title="${esc(rc.official.label)}">${esc(rc.official.short)}</a>`));
   } else if (an?.area?.suburb) {
     facts0.push(fact("📍", `Stadtteil: ${esc(an.area.suburb)}`, "", "", a.size ? "Add the rent to compare it with the area." : "Add size (m²) and rent to compare with typical rents."));
   }
@@ -1261,17 +1343,17 @@ function renderDetail(a, loading) {
     const pr = n.gym.price ? `${eur(n.gym.price.monthly_eur)}/month · ` : "";
     f.push(fact("🏋️", `Gym: ${esc(n.gym.name)}`, fmtMin(n.gym.sec) + est(n.gym), grade(n.gym.sec / 60, 5, 25), `${pr}${fmtDist(n.gym.dist)} · ${within("gym")}`));
   }
-  const st = n.stationKoeln;
+  const region = an.region || regionAt(a.lat);
+  const st = n.stationMain;
   if (st) {
     const d = st.direct || {};
+    const md = mainDirect(st, region);
     const parts = [];
-    if (d.koeln) parts.push(`Köln Hbf ${d.koeln.trips_per_day}×/day, ${d.koeln.fastest_min} min`);
-    else if (d.koeln_deutz) parts.push(`Köln Messe/Deutz ${d.koeln_deutz.trips_per_day}×/day, ${d.koeln_deutz.fastest_min} min`);
+    if (md) parts.push(`${esc(md.label)} ${md.trips_per_day}×/day, ${md.fastest_min} min`);
     if (d.duesseldorf) parts.push(`Düsseldorf ${d.duesseldorf.trips_per_day}×/day, ${d.duesseldorf.fastest_min} min`);
-    const kb = (d.koeln || d.koeln_deutz)?.back;
-    const kw = d.koeln || d.koeln_deutz;
-    const night = kb ? `<br>Last direct train back from ${esc(kw.label)}: ${gtfsTime(kb.wd?.last)} (Fri ${gtfsTime(kb.fri?.last)}, Sat ${gtfsTime(kb.sat?.last)}) · Weekend: ${kw.sat?.trips ?? "–"} trains Sat, ${kw.sun?.trips ?? "–"} Sun` : "";
-    f.push(fact("🚆", `Station: ${esc(st.name)}`, fmtMin(st.sec) + est(st), grade(st.sec / 60, 8, 30), `Direct: ${parts.join(" · ")}${night}`));
+    const kb = md?.back;
+    const night = kb ? `<br>Last direct train back from ${esc(md.label)}: ${gtfsTime(kb.wd?.last)} (Fri ${gtfsTime(kb.fri?.last)}, Sat ${gtfsTime(kb.sat?.last)}) · Weekend: ${md.sat?.trips ?? "–"} trains Sat, ${md.sun?.trips ?? "–"} Sun` : "";
+    f.push(fact("🚆", `Station → ${REGIONS[region].other}: ${esc(st.name)}`, fmtMin(st.sec) + est(st), grade(st.sec / 60, 8, 30), `Direct: ${parts.join(" · ")}${night}`));
   }
   const sd = n.stationDdf;
   if (sd && (!st || sd.name !== st.name)) {
@@ -1281,9 +1363,9 @@ function renderDetail(a, loading) {
   if (n.tram) {
     // which Stadtbahn/tram lines stop here (matched by stop name and proximity)
     const served = (LINES.rail || []).filter((l) => l.mode === "tram" && l.stops.some(([la, lo, nm]) =>
-      flatDist(la, lo, n.tram.lat, n.tram.lon) < 250 && (nm.includes(n.tram.name) || n.tram.name.includes(nm.replace(/^Bonn[ -]/, "")))));
+      flatDist(la, lo, n.tram.lat, n.tram.lon) < 250 && (nm.includes(n.tram.name) || n.tram.name.includes(nm.replace(/^(Bonn|Köln)[ -]/, "")))));
     const refs = served.map((l) => `<span class="pill clickable" data-ref="${esc(l.ref)}" data-mode="TRAM">${esc(l.ref)}</span>`).join(" ");
-    const koeln = served.some((l) => l.ref === "16" || l.ref === "18") ? " · 16/18 run direct to Köln (≈60 min)" : "";
+    const koeln = served.some((l) => l.ref === "16" || l.ref === "18") ? ` · 16/18 run direct to ${REGIONS[region].other} (≈60 min)` : "";
     f.push(fact("🚊", `Stadtbahn: ${esc(n.tram.name)}`, fmtMin(n.tram.sec) + est(n.tram), grade(n.tram.sec / 60, 5, 15), `${refs ? "Lines " + refs : ""}${koeln}`));
   }
   if (n.supermarket) f.push(fact("🛍️", `Supermarket: ${esc(n.supermarket.name)}`, fmtMin(n.supermarket.sec) + est(n.supermarket), grade(n.supermarket.sec / 60, 5, 20), within("supermarket")));
@@ -1337,7 +1419,7 @@ $("#compare-btn").addEventListener("click", () => {
     return {
       rc: an ? rentCheck(a, an.area) : null, coldSqm: an ? rentCheck(a, an.area)?.sqm : null,
       i: i + 1, a, score: scoreOf(an), rent: a.rent, size: a.size, sqm: a.rent && a.size ? a.rent / a.size : null,
-      disc: n.discounter?.sec, gym: n.gym?.sec, gymPrice: n.gym?.price?.monthly_eur, station: n.stationKoeln?.sec, stationName: n.stationKoeln?.name,
+      disc: n.discounter?.sec, gym: n.gym?.sec, gymPrice: n.gym?.price?.monthly_eur, station: n.stationMain?.sec, stationName: n.stationMain?.name,
       transit: an?.commute?.transit?.sec, bike: an?.commute?.bike?.sec,
       discCount: an?.within?.discounter?.[10], gymCount: an?.within?.gym?.[10],
     };
@@ -1347,7 +1429,7 @@ $("#compare-btn").addEventListener("click", () => {
     ["Rent", (r) => eur(r.rent), "rent", "min"], ["Cold €/m²", (r) => (r.rc ? `${r.rc.sqm.toFixed(1)} <span class="val ${VERDICT[r.rc.verdict][0]}">${VERDICT[r.rc.verdict][1].toLowerCase()}</span>` : "–"), "coldSqm", "min"], ["m²", (r) => r.size ?? "", "size", "max"], ["Warm €/m²", (r) => (r.sqm ? r.sqm.toFixed(1) : ""), "sqm", "min"],
     ["🛒 Discounter", (r) => fmtMin(r.disc), "disc", "min"], ["🛒 in 10 min", (r) => r.discCount ?? "–", "discCount", "max"],
     ["🏋️ Gym", (r) => fmtMin(r.gym), "gym", "min"], ["🏋️ €/mo", (r) => eur(r.gymPrice), "gymPrice", "min"],
-    ["🚆 Station→Köln", (r) => (r.station != null ? `${fmtMin(r.station)} <span class="muted">${esc(r.stationName)}</span>` : "–"), "station", "min"],
+    ["🚆 Station→Köln/Bonn", (r) => (r.station != null ? `${fmtMin(r.station)} <span class="muted">${esc(r.stationName)}</span>` : "–"), "station", "min"],
     ["💼 Transit", (r) => fmtMin(r.transit), "transit", "min"], ["🚲 Bike", (r) => fmtMin(r.bike), "bike", "min"],
   ];
   const best = {};
