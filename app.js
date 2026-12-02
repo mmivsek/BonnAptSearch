@@ -194,10 +194,54 @@ regionSwitch.addTo(map);
 const markRegion = () => { const k = regionAt(map.getCenter().lat); document.querySelectorAll(".region-switch button").forEach((b) => b.classList.toggle("on", b.dataset.region === k)); };
 map.on("moveend", markRegion);
 markRegion();
+// Layers button + panel (the panel's markup is in index.html)
+const layerCtl = L.control({ position: "topright" });
+layerCtl.onAdd = () => {
+  const d = L.DomUtil.create("div", "layer-ctl");
+  d.innerHTML = `<button type="button" class="layer-btn" aria-controls="layer-panel" aria-expanded="false" title="Map layers: places, heatmap, transport lines">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Zm-7.6 9L2 13.2l10 5 10-5-2.4-1.2L12 15.8 4.4 12Zm0 4L2 17.2l10 5 10-5-2.4-1.2L12 19.8 4.4 16Z" fill="currentColor"/></svg>
+    <span>Layers</span></button>`;
+  d.appendChild($("#layer-panel"));
+  L.DomEvent.disableClickPropagation(d);
+  L.DomEvent.disableScrollPropagation(d);
+  return d;
+};
+layerCtl.addTo(map);
+function fitLayerPanel() {
+  const p = $("#layer-panel");
+  if (p.hidden) return;
+  const top = p.getBoundingClientRect().top - map.getContainer().getBoundingClientRect().top;
+  p.style.maxHeight = `${Math.max(160, map.getSize().y - top - 12)}px`;
+}
+function openLayerPanel(open) {
+  $("#layer-panel").hidden = !open;
+  $(".layer-btn").hidden = open;
+  $(".layer-btn").setAttribute("aria-expanded", open);
+  store.set("layersPanel", open);
+  fitLayerPanel();
+  if (open) $("#layer-close").focus(); else $(".layer-btn").focus({ preventScroll: true });
+}
+$(".layer-btn").addEventListener("click", () => openLayerPanel(true));
+$("#layer-close").addEventListener("click", () => openLayerPanel(false));
+map.on("resize", fitLayerPanel);
+if (store.get("layersPanel", false) && !matchMedia("(max-width: 760px)").matches) { $("#layer-panel").hidden = false; $(".layer-btn").hidden = true; }
+
+// Base map: the OSM standard map, faded (CSS filter) so our markers stand out, or in full colour
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom: 19,
+  maxZoom: 19, className: "base-tiles",
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 }).addTo(map);
+function setBasemap(k) {
+  if (k !== "osm") k = "light";
+  map.getContainer().classList.toggle("calm", k === "light");
+  store.set("basemap", k);
+  document.querySelectorAll("#basemap-switch button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.base === k));
+}
+setBasemap(store.get("basemap", "light"));
+$("#basemap-switch").addEventListener("click", (e) => { if (e.target.dataset.base) setBasemap(e.target.dataset.base); });
+// on a phone the attribution is one line; tap to read it all
+map.attributionControl.getContainer().addEventListener("click", (e) => { if (e.target.tagName !== "A") e.currentTarget.classList.toggle("open"); });
+map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
 map.attributionControl.addAttribution('Routing <a href="https://valhalla1.openstreetmap.de">FOSSGIS Valhalla</a> · Transit <a href="https://transitous.org">Transitous</a>');
 
 const layers = {};
@@ -316,7 +360,26 @@ function rebuildMarkers(cat) {
   const cnt = document.querySelector(`.check[data-cat="${cat}"] .count`);
   if (cnt) cnt.textContent = list.length;
   if (cat === "station") updateStationLabels();
+  scaleMarkers(cat);
 }
+// Zoomed out, hundreds of shop/gym dots hide everything else: draw them smaller.
+let markerScale = null;
+function scaleMarkers(only) {
+  const z = map.getZoom();
+  const f = z >= 14 ? 1 : z >= 13 ? 0.8 : z >= 12 ? 0.6 : 0.45;
+  if (!only && f === markerScale) return;
+  markerScale = f;
+  for (const [cat, g] of Object.entries(layers)) {
+    if (only && cat !== only) continue;
+    g.eachLayer((m) => {
+      if (!m.setRadius) return;
+      m.options.baseR ??= m.options.radius;
+      m.setRadius(Math.max(2.5, m.options.baseR * (cat === "station" ? Math.max(f, 0.7) : f)));
+      if (cat !== "station") m.setStyle({ weight: f < 0.7 ? 0.5 : 1.5 });
+    });
+  }
+}
+map.on("zoomend", () => scaleMarkers());
 
 function filterControls(cat) {
   const div = document.createElement("div");
@@ -360,7 +423,7 @@ function buildLayers() {
     lab.className = "check";
     lab.dataset.cat = cat;
     lab.innerHTML = `<input type="checkbox" ${on ? "checked" : ""}><span class="dot" style="background:${cssVar(c.color)}"></span>
-      <span>${c.icon} ${esc(c.label)}${c.sub ? ` <span class="muted small">${esc(c.sub)}</span>` : ""}</span><span class="count">${poisOf(cat).length}</span>`;
+      <span>${esc(c.label)}${c.sub ? ` <span class="muted small">${esc(c.sub)}</span>` : ""}</span><span class="count">${poisOf(cat).length}</span>`;
     lab.querySelector("input").addEventListener("change", (e) => {
       e.target.checked ? g.addTo(map) : map.removeLayer(g);
       const state = store.get("layersOn", {}) || {};
@@ -496,7 +559,7 @@ function highlightLine(id, zoom = false) {
   renderLines();
   const l = allLines().find((x) => x.id === id);
   if (l && zoom) zoomToLine(l);
-  if (l && matchMedia("(max-width: 760px)").matches) $("#line-info").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  if (l && !$("#layer-panel").hidden) $("#line-info").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 // Highlight a line by its public name, e.g. from a journey leg ("611", "RB30", "16").
 async function highlightByRef(ref, mode) {
@@ -887,7 +950,7 @@ function setPicking(on) {
   $("#pick-on-map").textContent = on ? "Click a spot on the map… (Esc to cancel)" : "…or click on the map";
 }
 document.addEventListener("keydown", (e) => {
-  if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+  if (e.key !== "Escape" || document.querySelector("dialog[open]") || !$("#menu").hidden) return;
   if (picking) setPicking(false);
   else if (selectedId) deselectApt();
 });
@@ -1255,6 +1318,7 @@ const VERDICT = { cheap: ["good", "Below typical"], typical: ["ok", "Typical"], 
 function renderApts() {
   const ul = $("#apt-list");
   $("#no-apts").hidden = apts.length > 0;
+  document.body.classList.toggle("has-apts", apts.length > 0);
   $("#apt-count").textContent = apts.length ? `(${apts.length})` : "";
   ul.innerHTML = "";
   aptLayer.clearLayers();
@@ -1278,10 +1342,14 @@ function renderApts() {
 
 $("#detail").addEventListener("click", (e) => {
   if (e.target.closest(".close-detail")) deselectApt();
-  else if (e.target.closest('[data-route]') && !e.target.closest(".pill") && !e.target.closest("a")) toggleRoute();
+  else if (e.target.closest(".pill, a, details")) return;
+  else if (e.target.closest('[data-route][role="button"]')) toggleRoute();
+  else if (e.target.closest(".near")) showNearby(e.target.closest(".near"));
 });
 $("#detail").addEventListener("keydown", (e) => {
-  if ((e.key === "Enter" || e.key === " ") && e.target.matches('[data-route][role="button"]')) { e.preventDefault(); toggleRoute(); }
+  if (e.key !== "Enter" && e.key !== " ") return;
+  if (e.target.matches('[data-route][role="button"]')) { e.preventDefault(); toggleRoute(); }
+  else if (e.target.matches(".near")) { e.preventDefault(); showNearby(e.target); }
 });
 // Draw / hide the commute of the selected apartment on the map.
 function toggleRoute(force) {
@@ -1344,7 +1412,9 @@ function deselectApt() {
   isoLayer.clearLayers();
   highlightLayer.clearLayers();
   $("#detail").hidden = true;
+  document.body.classList.remove("detail-open");
   renderApts();
+  $("#panel").scrollTop = 0;
 }
 async function selectApt(id, opts = {}) {
   if (routeShownFor && routeShownFor !== id) { routeLayer.clearLayers(); routeShownFor = null; }
@@ -1353,6 +1423,7 @@ async function selectApt(id, opts = {}) {
   if (!a) return;
   renderApts();
   const panel = $("#panel");
+  if (!opts.keepView) panel.scrollTop = 0;
   if (panel.classList.contains("collapsed")) panel.classList.remove("collapsed");
   if (!opts.keepView && !map.getBounds().pad(-0.1).contains([a.lat, a.lon])) map.setView([a.lat, a.lon], Math.max(map.getZoom(), 14));
   if (a.analysis?.key !== analysisKey()) {
@@ -1371,7 +1442,7 @@ async function selectApt(id, opts = {}) {
   drawAnalysis(a);
   const outer = a.analysis?.iso?.find((f) => f.min === 15);
   if (outer && !opts.keepView) map.fitBounds(L.geoJSON(outer.geometry).getBounds().pad(0.15), { maxZoom: 16 });
-  if (!opts.keepView && matchMedia("(max-width: 760px)").matches) $("#detail").scrollIntoView({ block: "start", behavior: "smooth" });
+  if (!opts.keepView) $("#panel").scrollTop = 0;
   analyzeRest();
 }
 
@@ -1409,116 +1480,138 @@ function drawAnalysis(a) {
 }
 $("#iso-toggle").addEventListener("change", () => { const a = apts.find((x) => x.id === selectedId); if (a) drawAnalysis(a); });
 
-function fact(icon, what, val, cls, sub, attrs = "") {
-  return `<li class="fact"${attrs}><span class="ico">${icon}</span><span class="what">${what}</span><span class="val ${cls || ""}">${val}</span>${sub ? `<span class="sub2">${sub}</span>` : ""}</li>`;
+// One nearby place as a tile: tap to show it on the map next to the apartment.
+function tile(cat, label, p, sub = "") {
+  const c = CATS[cat];
+  const g = c.good != null ? grade(p.sec / 60, c.good, c.bad) : grade(p.sec / 60, 5, 15);
+  return `<div class="near" role="button" tabindex="0" data-lat="${p.lat}" data-lon="${p.lon}" data-cat="${cat}" title="Show on the map">
+    <span class="near-top"><span class="ico">${c.icon}</span><span class="near-what">${label}</span><span class="val ${g}">${fmtMin(p.sec)}${p.estimated ? "*" : ""}</span></span>
+    <span class="near-name">${esc(p.name)}</span>${sub ? `<span class="near-sub">${sub}</span>` : ""}</div>`;
 }
 function renderDetail(a, loading) {
   const el = $("#detail");
   el.hidden = false;
+  document.body.classList.add("detail-open");
   const an = a.analysis?.key === analysisKey() ? a.analysis : null;
   const sc = scoreOf(an);
-  const head = `<div class="detail-head"><div><h3>${esc(a.label || "Apartment")}</h3><div class="small muted">${a.by ? `Added by ${esc(a.by)} · ` : ""}${esc(a.addr)}${a.approx ? ' · <span title="The listing did not give the street; distances are approximate.">≈ approximate location</span>' : ""}</div></div>
-    <div class="row gap-s">${sc != null ? `<span class="score ${scoreClass(sc)}" style="font-size:16px">${sc}</span>` : ""}
-    <button type="button" class="btn ghost small close-detail" title="Close (Esc): hide walking areas" aria-label="Close">✕</button></div></div>`;
-  const facts0 = [];
-  if (a.rent || a.size || a.rooms) {
-    facts0.push(fact("💶", "Rent", a.rent ? `${eur(a.rent)} warm` : a.coldRent ? `${eur(a.coldRent)} cold` : "–", "", [a.coldRent && a.rent ? `${eur(a.coldRent)} cold` : "", a.size ? `${a.size} m²` : "", a.rooms ? `${a.rooms} rooms` : "", a.rent && a.size ? `${(a.rent / a.size).toFixed(2)} €/m²` : "", a.available ? `from ${esc(a.available)}` : ""].filter(Boolean).join(" · ")));
-  }
+  const g = (q) => `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${q}`;
+  const ext = (href, text) => `<a class="btn small ghost" href="${esc(href)}" target="_blank" rel="noopener">${text} ↗</a>`;
+  const head = `<div class="detail-nav"><button type="button" class="btn ghost small close-detail" title="Back to the list (Esc)">← All apartments</button></div>
+    <div class="detail-head"><div class="detail-title"><h3>${esc(a.label || "Apartment")}</h3>
+      <div class="small muted">${esc(a.addr)}${a.approx ? ' · <span title="The listing did not give the street; distances are approximate.">≈ approximate location</span>' : ""}${a.by ? ` · added by ${esc(a.by)}` : ""}</div></div>
+      ${sc != null ? `<div class="big-score ${scoreClass(sc)}" title="Score 0–100: how well this place matches your priorities (⋯ → Settings → Importance)">${sc}<small>score</small></div>` : ""}</div>
+    <div class="detail-actions"><button class="btn small" id="edit-apt" type="button">Edit</button>${a.url ? ext(a.url, "Listing") : ""}${ext(`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${a.lat},${a.lon}`, "Street View")}</div>
+    ${a.notes ? `<p class="notes">${esc(a.notes)}</p>` : ""}`;
+
+  // rent card
   const rc = an ? rentCheck(a, an.area) : null;
-  if (rc) {
-    const [cls, word] = VERDICT[rc.verdict];
-    facts0.push(fact("📊", `Rent check: ${word}`, `${rc.sqm.toFixed(2)} €/m²`, cls,
-      `Cold rent${rc.estimated ? " (estimated: warm − ~" + DATA.rents.utilities_eur_m2 + " €/m² utilities)" : ""} vs. typical asking rents in ${esc(rc.areaName)}: ${rc.lo.toFixed(2)}${rc.hi !== rc.lo ? "–" + rc.hi.toFixed(2) : ""} €/m²` +
-      `${!rc.matched && rc.suburb ? ` (no data for ${esc(rc.suburb)})` : ""}<br>Sources: ${rc.srcs.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join(", ")} · <a href="${esc(rc.official.url)}" target="_blank" rel="noopener" title="${esc(rc.official.label)}">${esc(rc.official.short)}</a>`));
-  } else if (an?.area?.suburb) {
-    facts0.push(fact("📍", `Stadtteil: ${esc(an.area.suburb)}`, "", "", a.size ? "Add the rent to compare it with the area." : "Add size (m²) and rent to compare with typical rents."));
+  let rent = "";
+  if (a.rent || a.coldRent || a.size || a.rooms) {
+    const facts = [a.coldRent && a.rent ? `${eur(a.coldRent)} cold` : "", a.size ? `${a.size} m²` : "", a.rooms ? `${a.rooms} rooms` : "", a.rent && a.size ? `${(a.rent / a.size).toFixed(2)} €/m²` : "", a.available ? `from ${esc(a.available)}` : ""].filter(Boolean).join(" · ");
+    let check = "";
+    if (rc) {
+      const [cls, word] = VERDICT[rc.verdict];
+      check = `<div class="rentcheck"><span class="tag ${cls}">${word}</span> <b>${rc.sqm.toFixed(2)} €/m²</b> cold${rc.estimated ? " (est.)" : ""} <span class="muted">vs. ${rc.lo.toFixed(2)}${rc.hi !== rc.lo ? "–" + rc.hi.toFixed(2) : ""} typical in ${esc(rc.areaName)}</span>
+        <details class="src"><summary>How is this checked?</summary>Cold rent${rc.estimated ? " (estimated: warm − ~" + DATA.rents.utilities_eur_m2 + " €/m² utilities)" : ""} compared with typical asking rents for new listings${!rc.matched && rc.suburb ? ` (no data for ${esc(rc.suburb)}, so the city average)` : ""}. Sources: ${rc.srcs.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join(", ")} · <a href="${esc(rc.official.url)}" target="_blank" rel="noopener" title="${esc(rc.official.label)}">${esc(rc.official.short)}</a></details></div>`;
+    } else if (an?.area?.suburb) {
+      check = `<div class="small muted">${esc(an.area.suburb)}: ${a.size ? "add the rent to compare it with the area." : "add size (m²) and rent to compare with typical rents."}</div>`;
+    }
+    rent = `<div class="card"><div class="card-row"><span class="card-label">💶 Rent</span><span class="big">${a.rent ? `${eur(a.rent)} <small>warm</small>` : a.coldRent ? `${eur(a.coldRent)} <small>cold</small>` : "–"}</span></div>
+      ${facts ? `<div class="small muted">${facts}</div>` : ""}${check}</div>`;
   }
   if (loading || !an) {
-    el.innerHTML = `${head}<ul class="facts">${facts0.join("")}</ul><p class="small muted"><span class="spinner"></span> Calculating walking areas, distances and commute…</p>`;
+    el.innerHTML = `${head}${rent}<p class="small muted"><span class="spinner"></span> Calculating walking areas, distances and commute…</p>`;
     return;
   }
-  const f = [...facts0];
   const n = an.nearest;
   const w = an.within || {};
-  const within = (cat) => (w[cat]?.[10] != null ? `${w[cat][10]} within 10 min, ${w[cat][15]} within 15 min walk` : "");
-  const est = (x) => (x?.estimated ? " (est.)" : "");
-
-  if (n.discounter) f.push(fact("🛒", `Discounter: ${esc(n.discounter.name)}`, fmtMin(n.discounter.sec) + est(n.discounter), grade(n.discounter.sec / 60, 5, 20), `${fmtDist(n.discounter.dist)} · ${within("discounter")}`));
-  if (n.gym) {
-    const pr = n.gym.price ? `${eur(n.gym.price.monthly_eur)}/month · ` : "";
-    f.push(fact("🏋️", `Gym: ${esc(n.gym.name)}`, fmtMin(n.gym.sec) + est(n.gym), grade(n.gym.sec / 60, 5, 25), `${pr}${fmtDist(n.gym.dist)} · ${within("gym")}`));
-  }
   const region = an.region || regionAt(a.lat);
-  const st = n.stationMain;
-  if (st) {
-    const d = st.direct || {};
-    const md = mainDirect(st, region);
-    const parts = [];
-    if (md) parts.push(`${esc(md.label)} ${md.trips_per_day}×/day, ${md.fastest_min} min`);
-    if (d.duesseldorf) parts.push(`Düsseldorf ${d.duesseldorf.trips_per_day}×/day, ${d.duesseldorf.fastest_min} min`);
-    const kb = md?.back;
-    const night = kb ? `<br>Last direct train back from ${esc(md.label)}: ${gtfsTime(kb.wd?.last)} (Fri ${gtfsTime(kb.fri?.last)}, Sat ${gtfsTime(kb.sat?.last)}) · Weekend: ${md.sat?.trips ?? "–"} trains Sat, ${md.sun?.trips ?? "–"} Sun` : "";
-    f.push(fact("🚆", `Station → ${REGIONS[region].other}: ${esc(st.name)}`, fmtMin(st.sec) + est(st), grade(st.sec / 60, 8, 30), `Direct: ${parts.join(" · ")}${night}`));
-  }
-  const sd = n.stationDdf;
-  if (sd && (!st || sd.name !== st.name)) {
-    const d = sd.direct.duesseldorf;
-    f.push(fact("🚆", `To Düsseldorf: ${esc(sd.name)}`, fmtMin(sd.sec) + est(sd), grade(sd.sec / 60, 8, 30), `Direct ${d.trips_per_day}×/day, fastest ${d.fastest_min} min`));
-  }
-  if (n.tram) {
-    // which Stadtbahn/tram lines stop here (matched by stop name and proximity)
-    const served = (LINES.rail || []).filter((l) => l.mode === "tram" && l.stops.some(([la, lo, nm]) =>
-      flatDist(la, lo, n.tram.lat, n.tram.lon) < 250 && (nm.includes(n.tram.name) || n.tram.name.includes(nm.replace(/^(Bonn|Köln)[ -]/, "")))));
-    const refs = served.map((l) => `<span class="pill clickable" data-ref="${esc(l.ref)}" data-mode="TRAM">${esc(l.ref)}</span>`).join(" ");
-    const koeln = served.some((l) => l.ref === "16" || l.ref === "18") ? ` · 16/18 run direct to ${REGIONS[region].other} (≈60 min)` : "";
-    f.push(fact("🚊", `Stadtbahn: ${esc(n.tram.name)}`, fmtMin(n.tram.sec) + est(n.tram), grade(n.tram.sec / 60, 5, 15), `${refs ? "Lines " + refs : ""}${koeln}`));
-  }
-  if (n.supermarket) f.push(fact("🛍️", `Supermarket: ${esc(n.supermarket.name)}`, fmtMin(n.supermarket.sec) + est(n.supermarket), grade(n.supermarket.sec / 60, 5, 20), within("supermarket")));
-  if (n.pharmacy) f.push(fact("💊", `Pharmacy: ${esc(n.pharmacy.name)}`, fmtMin(n.pharmacy.sec) + est(n.pharmacy), grade(n.pharmacy.sec / 60, 5, 20), ""));
-  const more = EXTRA_CATS.filter((c) => n[c]).map((c) => `<li>${CATS[c].icon} ${esc(n[c].name)} <span class="muted">· ${fmtMin(n[c].sec)}${est(n[c])}</span></li>`);
-  if (more.length) f.push(`<li class="fact"><span class="ico">➕</span><details class="more-nearby"><summary class="what">More nearby (walking)</summary><ul>${more.join("")}</ul></details></li>`);
 
+  // commute card
   const c = an.commute || {};
   const t = c.transit;
+  const others = [c.bike ? `🚲 ${fmtMin(c.bike.sec)}` : "", c.walk && c.walk.sec < 3600 ? `🚶 ${fmtMin(c.walk.sec)}` : ""].filter(Boolean).join(" · ");
+  let commute = "";
   if (t) {
     const shown = routeShownFor === a.id;
     const pill = (l) => `<span class="pill clickable" data-ref="${esc(l.ref || l.line)}" data-mode="${esc(l.mode)}" title="Show the whole line on the map"${l.color ? ` style="background:${esc(l.color)};color:${textOn(l.color)}"` : ""}>${esc(l.ref || l.line || l.mode)}</span>`;
+    const chain = t.legs.map((l) => (l.mode === "WALK" ? `<span class="walk" title="walk ${fmtMin(l.sec)}">🚶<small>${Math.max(1, Math.round(l.sec / 60))}</small></span>` : pill(l))).join('<span class="sep">›</span>');
     const steps = t.legs.map((l) => (l.mode === "WALK"
       ? `<li class="walk">${esc(l.dep)} 🚶 walk ${fmtMin(l.sec)}${l.dist ? ` (${fmtDist(l.dist)})` : ""} → ${esc(l.to === "END" ? settings.workName : l.to)}</li>`
       : `<li>${esc(l.dep)} ${pill(l)} ${esc(l.from)}${l.track ? ` <span class="muted">(Gl. ${esc(l.track)})</span>` : ""} → ${esc(l.to)} <span class="muted">· ${fmtMin(l.sec)}${l.stops?.length ? `, ${l.stops.length} stop${l.stops.length === 1 ? "" : "s"}` : ""}${l.headsign ? `, towards ${esc(l.headsign)}` : ""}</span></li>`)).join("");
     const hasGeom = t.legs.some((l) => l.geom || l.fromPt);
-    f.push(fact("💼", `To ${esc(settings.workName)} (public transport)`, fmtMin(t.sec), grade(t.sec / 60, 15, 50),
-      `Leave ${t.dep}, arrive ${t.arr} · ${t.transfers} transfer${t.transfers === 1 ? "" : "s"}
-      ${hasGeom ? `<br><button type="button" class="btn small ${shown ? "primary" : "ghost"} route-btn">${shown ? "Hide route" : "🗺️ Show route on map"}</button>` : ""}
-      <ol class="journey">${steps}</ol>`, ` data-route="1" title="${hasGeom ? "Tap to show the journey on the map" : ""}"${hasGeom ? ' role="button" tabindex="0"' : ""}`));
-  }
-  if (c.bike) f.push(fact("🚲", "By bike", fmtMin(c.bike.sec), grade(c.bike.sec / 60, 10, 30), `${c.bike.km.toFixed(1)} km`));
-  if (c.walk) f.push(fact("🚶", "On foot", fmtMin(c.walk.sec), grade(c.walk.sec / 60, 15, 45), `${c.walk.km.toFixed(1)} km`));
-  if (an.night) {
-    const nt = an.night;
-    const wait = (() => { const [h, m] = nt.dep.split(":").map(Number); return ((h * 60 + m) - 30 + 1440) % 1440; })();
-    f.push(fact("🌙", "Home from Köln Hbf, Fri night", `${nt.arr}`, wait <= 30 && nt.sec <= 3600 ? "good" : wait <= 75 ? "ok" : "bad",
-      `Leaving after 00:30: next departs ${nt.dep}, arrives ${nt.arr} · ${nt.transfers} transfer${nt.transfers === 1 ? "" : "s"} · ${nt.lines.map(esc).join(" → ") || "walk"}`));
+    commute = `<div class="card commute" data-route="1"${hasGeom ? ' role="button" tabindex="0" title="Tap to show the journey on the map"' : ""}>
+      <div class="card-row"><span class="card-label">💼 To ${esc(settings.workName)}</span><span class="big val ${grade(t.sec / 60, 15, 50)}">${fmtMin(t.sec)}</span></div>
+      <div class="small muted">Leave ${t.dep}, arrive ${t.arr} · ${t.transfers} transfer${t.transfers === 1 ? "" : "s"}${others ? ` · ${others}` : ""}</div>
+      <div class="chain">${chain}</div>
+      <div class="row gap-s wrap">${hasGeom ? `<button type="button" class="btn small ${shown ? "primary" : ""} route-btn">${shown ? "Hide route" : "Show route on map"}</button>` : ""}
+      <a class="btn small ghost" href="${g(`${settings.workLat},${settings.workLon}`)}&travelmode=transit" target="_blank" rel="noopener">Google Maps ↗</a></div>
+      <details class="steps-d"${shown ? " open" : ""}><summary>Step by step</summary><ol class="journey">${steps}</ol></details></div>`;
+  } else if (others) {
+    commute = `<div class="card"><div class="card-row"><span class="card-label">💼 To ${esc(settings.workName)}</span><span class="small muted">${others}</span></div><div class="small muted">No public transport connection found.</div></div>`;
   }
 
-  const g = (q) => `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${q}`;
-  const links = [
-    `<a href="${g(`${settings.workLat},${settings.workLon}`)}&travelmode=transit" target="_blank" rel="noopener">Google Maps route to work</a>`,
-    `<a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${a.lat},${a.lon}" target="_blank" rel="noopener">Street View</a>`,
-    a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">Listing</a>` : "",
-  ].filter(Boolean).join("");
-  el.innerHTML = `${head}<ul class="facts">${f.join("")}</ul>
-    ${a.notes ? `<p class="small">${esc(a.notes)}</p>` : ""}
+  // nearby tiles
+  const within = (cat) => (w[cat]?.[10] != null ? `${w[cat][10]} within 10 min` : "");
+  const tiles = [];
+  if (n.discounter) tiles.push(tile("discounter", "Discounter", n.discounter, within("discounter")));
+  if (n.gym) tiles.push(tile("gym", "Gym", n.gym, n.gym.price ? `${eur(n.gym.price.monthly_eur)}/month` : within("gym")));
+  const st = n.stationMain;
+  const md = st ? mainDirect(st, region) : null;
+  if (st) tiles.push(tile("station", `Train → ${REGIONS[region].other}`, st, md ? `${md.trips_per_day}×/day, ${md.fastest_min} min` : ""));
+  let tramLines = "";
+  if (n.tram) {
+    // which Stadtbahn/tram lines stop here (matched by stop name and proximity)
+    const served = (LINES.rail || []).filter((l) => l.mode === "tram" && l.stops.some(([la, lo, nm]) =>
+      flatDist(la, lo, n.tram.lat, n.tram.lon) < 250 && (nm.includes(n.tram.name) || n.tram.name.includes(nm.replace(/^(Bonn|Köln)[ -]/, "")))));
+    tramLines = served.map((l) => `<span class="pill clickable" data-ref="${esc(l.ref)}" data-mode="TRAM" title="Show the line on the map">${esc(l.ref)}</span>`).join("");
+    tiles.push(tile("tram", "Stadtbahn", n.tram, tramLines ? `Lines ${tramLines}` : ""));
+    if (served.some((l) => l.ref === "16" || l.ref === "18")) tramLines = `Stadtbahn 16/18 from ${esc(n.tram.name)} run direct to ${REGIONS[region].other} (≈60 min).`;
+    else tramLines = "";
+  }
+  if (n.supermarket) tiles.push(tile("supermarket", "Supermarket", n.supermarket, within("supermarket")));
+  if (n.pharmacy) tiles.push(tile("pharmacy", "Pharmacy", n.pharmacy));
+  const extra = EXTRA_CATS.filter((k) => n[k]).map((k) => tile(k, CATS[k].one.replace(/ \(.*\)/, ""), n[k]));
+
+  // train details (folded)
+  const tr = [];
+  if (st) {
+    const d = st.direct || {};
+    const parts = [];
+    if (md) parts.push(`${esc(md.label)} ${md.trips_per_day}×/day, fastest ${md.fastest_min} min`);
+    if (d.duesseldorf) parts.push(`Düsseldorf ${d.duesseldorf.trips_per_day}×/day, ${d.duesseldorf.fastest_min} min`);
+    tr.push(`<li><b>${esc(st.name)}</b> (${fmtMin(st.sec)} walk): direct to ${parts.join(" · ") || "–"}</li>`);
+    const kb = md?.back;
+    if (kb) tr.push(`<li>Last direct train back from ${esc(md.label)}: ${gtfsTime(kb.wd?.last)} on weekdays, Fri ${gtfsTime(kb.fri?.last)}, Sat ${gtfsTime(kb.sat?.last)}. Weekend: ${md.sat?.trips ?? "–"} trains Sat, ${md.sun?.trips ?? "–"} Sun.</li>`);
+  }
+  const sd = n.stationDdf;
+  if (sd && (!st || sd.name !== st.name)) tr.push(`<li>To Düsseldorf: <b>${esc(sd.name)}</b> (${fmtMin(sd.sec)} walk), direct ${sd.direct.duesseldorf.trips_per_day}×/day, fastest ${sd.direct.duesseldorf.fastest_min} min</li>`);
+  if (tramLines) tr.push(`<li>${tramLines}</li>`);
+  if (an.night) {
+    const nt = an.night;
+    tr.push(`<li>Home from Köln Hbf on a Friday night after 00:30: next departs ${nt.dep}, arrives ${nt.arr} · ${nt.transfers} transfer${nt.transfers === 1 ? "" : "s"} · ${nt.lines.map(esc).join(" → ") || "walk"}</li>`);
+  }
+  const anyEst = Object.values(n).some((x) => x?.estimated);
+
+  el.innerHTML = `${head}${commute}${rent}
+    <h4 class="sec-title">Walking distance</h4>
+    <div class="near-grid">${tiles.join("")}</div>
+    ${extra.length ? `<details class="more-d"><summary>More nearby (${extra.length})</summary><div class="near-grid">${extra.join("")}</div></details>` : ""}
+    ${tr.length ? `<details class="more-d"><summary>Trains: connections, last train home</summary><ul class="tr-list">${tr.join("")}</ul></details>` : ""}
     ${an.errors?.length ? `<p class="small" style="color:var(--bad)">${an.errors.map(esc).join("<br>")}</p>` : ""}
-    <div class="links">${links}</div>
-    <div class="row gap-s" style="margin-top:10px">
-      <button class="btn small" id="edit-apt" type="button">Edit</button>
-      <button class="btn small ghost" id="reanalyze" type="button">Recalculate</button>
-    </div>
-    <p class="small muted">Commute for ${esc(c.date || "")} (Tue), arriving by ${esc(settings.arrive)}.</p>`;
+    <p class="small muted detail-foot">${anyEst ? "* straight-line estimate · " : ""}Commute on ${esc(c.date || "")} (Tue), arriving by ${esc(settings.arrive)} · <button class="linkish" id="reanalyze" type="button">Recalculate</button></p>`;
   $("#edit-apt").onclick = () => openAptDialog(a);
-  el.querySelectorAll(".pill.clickable").forEach((p) => { p.onclick = () => highlightByRef(p.dataset.ref, p.dataset.mode); });
+  el.querySelectorAll(".pill.clickable").forEach((p) => { p.onclick = (e) => { e.stopPropagation(); highlightByRef(p.dataset.ref, p.dataset.mode); }; });
   $("#reanalyze").onclick = () => { a.analysis = null; routeLayer.clearLayers(); routeShownFor = null; selectApt(a.id); };
+}
+// Tap a nearby tile: show the apartment and that place together, with a ring around the place.
+function showNearby(tileEl) {
+  const a = apts.find((x) => x.id === selectedId);
+  const lat = +tileEl.dataset.lat, lon = +tileEl.dataset.lon;
+  if (!a || !lat) return;
+  map.fitBounds(L.latLngBounds([[a.lat, a.lon], [lat, lon]]).pad(0.35), { maxZoom: 17 });
+  const ring = L.circleMarker([lat, lon], { radius: 18, color: cssVar(CATS[tileEl.dataset.cat].color), weight: 3, fill: false, interactive: false, className: "pulse" }).addTo(map);
+  setTimeout(() => ring.remove(), 2500);
 }
 
 // ---------- compare ----------
@@ -1785,11 +1878,17 @@ $("#sync-now").addEventListener("click", () => Sync.run());
 $("#sync-off").addEventListener("click", () => { Sync.disconnect(); $("#sync-dialog").close(); toast("Sync turned off on this device. Your apartments stay here."); });
 
 // ---------- menu: export / import / settings ----------
-$("#menu-btn").addEventListener("click", () => { $("#menu").hidden = !$("#menu").hidden; });
+function showMenu(open) {
+  $("#menu").hidden = !open;
+  $("#menu-btn").setAttribute("aria-expanded", open);
+}
+$("#menu-btn").addEventListener("click", (e) => { e.stopPropagation(); showMenu($("#menu").hidden); });
+document.addEventListener("click", (e) => { if (!$("#menu").hidden && !e.target.closest("#menu")) showMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#menu").hidden) { showMenu(false); $("#menu-btn").focus(); } });
 $("#menu").addEventListener("click", (e) => {
   const act = e.target.dataset.action;
   if (!act) return;
-  $("#menu").hidden = true;
+  showMenu(false);
   if (act === "export") {
     const blob = new Blob([JSON.stringify({ apartments: apts.map(({ analysis, ...a }) => a), settings }, null, 1)], { type: "application/json" });
     const url = URL.createObjectURL(blob);

@@ -14,11 +14,21 @@
     <aside id="panel" aria-label="Controls">
       <button id="panel-toggle" class="panel-handle" aria-label="Expand or collapse panel"></button>
       <header class="panel-head">
-        <h1>Bonn &amp; Köln Apartment Map</h1>
+        <div class="row-between head-row">
+          <h1>Bonn &amp; Köln Apartment Map</h1>
+          <button id="menu-btn" class="btn ghost small" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu" title="Sync &amp; share, settings, export">⋯</button>
+        </div>
+        <div id="menu" class="menu" hidden>
+          <button type="button" data-action="export">Export apartments (JSON)</button>
+          <button type="button" data-action="import">Import apartments…</button>
+          <button type="button" data-action="sync">Sync &amp; share with partner…</button>
+          <button type="button" data-action="settings">Settings (work place, arrival time)</button>
+          <input id="import-file" type="file" accept="application/json" hidden>
+        </div>
         <p class="sub">Add an address to see what's in walking distance and how long the commute is.</p>
       </header>
 
-      <section class="block">
+      <section class="block" id="add-block">
         <h2>Add apartment</h2>
         <div class="search">
           <input id="search" type="search" placeholder="Street and number, e.g. Kaiserstraße 20, Bonn" autocomplete="off" aria-label="Search address">
@@ -35,15 +45,7 @@
           <h2>Apartments <span id="apt-count" class="muted"></span></h2>
           <div class="row gap-s">
             <button id="compare-btn" class="btn ghost small" type="button">Compare</button>
-            <button id="menu-btn" class="btn ghost small" type="button" aria-haspopup="true">⋯</button>
           </div>
-        </div>
-        <div id="menu" class="menu" hidden>
-          <button type="button" data-action="export">Export apartments (JSON)</button>
-          <button type="button" data-action="import">Import apartments…</button>
-          <button type="button" data-action="sync">Sync &amp; share with partner…</button>
-          <button type="button" data-action="settings">Settings (work place, arrival time)</button>
-          <input id="import-file" type="file" accept="application/json" hidden>
         </div>
         <p id="sync-status" class="small sync-status" hidden></p>
         <p id="no-apts" class="muted small">No apartments yet. Search an address above.</p>
@@ -51,29 +53,39 @@
       </section>
 
       <section class="block" id="detail" hidden></section>
-
-      <section class="block">
-        <h2>Map layers</h2>
-        <div id="layers" class="layers"></div>
-        <label class="check iso-toggle"><input type="checkbox" id="iso-toggle" checked> Walking areas (5 / 10 / 15 min)</label>
-        <label class="check"><input type="checkbox" id="heat-toggle"> 🌡️ Neighbourhood score heatmap</label>
-        <p class="muted small" style="margin:2px 0 0 22px">Colours Bonn and Köln by your priorities (Settings → Importance). Tap a square for details.</p>
-      </section>
-
-      <section class="block" id="lines-block">
-        <h2>Transport lines</h2>
-        <label class="check"><input type="checkbox" id="lines-rail"> 🚆 Trains, S-Bahn &amp; Stadtbahn</label>
-        <label class="check"><input type="checkbox" id="lines-bus"> 🚌 Buses</label>
-        <label class="check small subcheck"><input type="checkbox" id="lines-hide-ld" checked> Regional trains only, no ICE/IC/EC (Deutschlandticket). Also used for stations, commute, score and heatmap.</label>
-        <p class="muted small" style="margin:6px 0 4px">Tap a line on the map or below to highlight it with its stops.</p>
-        <div id="line-info" hidden></div>
-        <div id="line-chips"></div>
-      </section>
-
-      <footer class="block foot small muted" id="data-info"></footer>
     </aside>
 
     <main id="map" aria-label="Map"></main>
+  </div>
+
+  <!-- moved into a map control by app.js -->
+  <div id="layer-panel" class="layer-panel" hidden>
+    <div class="lp-head"><b>Map layers</b><button type="button" class="btn ghost small" id="layer-close" aria-label="Close map layers">✕</button></div>
+    <div class="lp-sec">
+      <div class="seg" id="basemap-switch" role="group" aria-label="Map style">
+        <button type="button" data-base="light">Light map</button><button type="button" data-base="osm">Detailed map</button>
+      </div>
+    </div>
+    <div class="lp-sec">
+      <h2>Places</h2>
+      <div id="layers" class="layers"></div>
+    </div>
+    <div class="lp-sec">
+      <h2>Overlays</h2>
+      <label class="check iso-toggle"><input type="checkbox" id="iso-toggle" checked> Walking areas around the open apartment</label>
+      <label class="check"><input type="checkbox" id="heat-toggle"> Neighbourhood score heatmap</label>
+      <p class="muted small hint">Colours Bonn and Köln by your priorities (⋯ → Settings). Tap a square for details.</p>
+    </div>
+    <div class="lp-sec" id="lines-block">
+      <h2>Transport lines</h2>
+      <label class="check"><input type="checkbox" id="lines-rail"> Trains, S-Bahn &amp; Stadtbahn</label>
+      <label class="check"><input type="checkbox" id="lines-bus"> Buses</label>
+      <label class="check small subcheck"><input type="checkbox" id="lines-hide-ld" checked> Regional trains only, no ICE/IC/EC (Deutschlandticket). Also used for stations, commute, score and heatmap.</label>
+      <p class="muted small hint">Tap a line on the map or below to highlight it with its stops.</p>
+      <div id="line-info" hidden></div>
+      <div id="line-chips"></div>
+    </div>
+    <footer class="lp-sec foot small muted" id="data-info"></footer>
   </div>
 
   <dialog id="apt-dialog">

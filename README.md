@@ -4,7 +4,8 @@ A web map for apartment hunting in Bonn and Köln. Add an apartment and see what
 
 ## Features
 
-**Per apartment**
+**Per apartment** (tap it in the list or on the map; *← All apartments* goes back)
+- Commute and rent first, then the nearby places as tiles; tap a tile to see that place on the map next to the apartment
 - Walking areas (5 / 10 / 15 min) and real walking times to the nearest discounter, gym (with approx. price), train station with direct trains to the other city (Bonn → Köln, Köln → Bonn Hbf) and Düsseldorf, Stadtbahn stop, supermarket and pharmacy
 - *More nearby*: bakery, family doctor, park, Packstation/post office, kiosk
 - Commute to work by public transport (arrive by 09:00 on a weekday), bike and on foot. Tap the commute to draw the whole journey on the map (walks, each leg in its line colour, stops, boarding times and platforms); tap a line number to see that whole line
@@ -12,8 +13,9 @@ A web map for apartment hunting in Bonn and Köln. Add an apartment and see what
 - Rent check: cold €/m² vs. typical asking rents in the Stadtteil (below typical / typical / above typical)
 - A 0–100 score weighted by your priorities (⋯ → Settings), and a compare table
 
-**Map**
-- Layers: discounters (filter by chain), gyms (studios hidden by default, filter by known price / max price), train stations, supermarkets, Stadtbahn stops, pharmacies, bakeries, family doctors, parks, Packstation & post, kiosks
+**Map** (the *Layers* button on the map)
+- *Light map* (faded colours, so the markers stand out) or the full-colour *Detailed map*
+- Places: discounters (filter by chain), gyms (studios hidden by default, filter by known price / max price), train stations, supermarkets, Stadtbahn stops, pharmacies, bakeries, family doctors, parks, Packstation & post, kiosks
 - Transport lines: trains/S-Bahn/Stadtbahn and buses; tap a line to highlight it with its stops
 - Neighbourhood heatmap: Bonn and Köln coloured by your priorities, to see which districts to search in
 - Bonn / Köln buttons on the map jump between the two cities; address search prefers the city you are looking at
