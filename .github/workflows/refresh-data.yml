@@ -31,32 +31,39 @@ jobs:
         continue-on-error: true
         run: |
           pip install --quiet osmium
-          curl -fsSL --retry 3 -o /tmp/koeln.osm.pbf \
+          # -4: the runners' IPv6 route to Geofabrik is sometimes down ("network unreachable")
+          curl -4 -fsSL --retry 5 --retry-all-errors --retry-delay 30 -o /tmp/koeln.osm.pbf \
             https://download.geofabrik.de/europe/germany/nordrhein-westfalen/koeln-regbez-latest.osm.pbf
 
+      # If the download fails, POIs and lines keep last week's data and the job is marked failed at the end.
       - name: POIs (shops, gyms, …)
+        id: pois
+        if: steps.osm.outcome == 'success'
+        continue-on-error: true
         timeout-minutes: 20
-        run: |
-          if [ "${{ steps.osm.outcome }}" = "success" ]; then
-            python3 scripts/build_pois.py --pbf /tmp/koeln.osm.pbf
-          else
-            python3 scripts/build_pois.py   # Overpass fallback
-          fi
+        run: python3 scripts/build_pois.py --pbf /tmp/koeln.osm.pbf
 
       - name: Transit lines (route geometry)
+        id: lines
         if: steps.osm.outcome == 'success'
+        continue-on-error: true
         timeout-minutes: 20
         run: python3 scripts/build_lines.py /tmp/koeln.osm.pbf
 
       - name: Download GTFS timetables (gtfs.de / DELFI)
+        id: gtfs
+        continue-on-error: true
         run: |
           mkdir -p /tmp/gtfs
-          curl -fsSL -o /tmp/gtfs/rv.zip https://download.gtfs.de/germany/rv_free/latest.zip
-          curl -fsSL -o /tmp/gtfs/fv.zip https://download.gtfs.de/germany/fv_free/latest.zip
+          curl -4 -fsSL --retry 5 --retry-all-errors --retry-delay 30 -o /tmp/gtfs/rv.zip https://download.gtfs.de/germany/rv_free/latest.zip
+          curl -4 -fsSL --retry 5 --retry-all-errors --retry-delay 30 -o /tmp/gtfs/fv.zip https://download.gtfs.de/germany/fv_free/latest.zip
           unzip -q /tmp/gtfs/rv.zip -d /tmp/gtfs/rv
           unzip -q /tmp/gtfs/fv.zip -d /tmp/gtfs/fv
 
       - name: Train stations with direct connections
+        id: stations
+        if: steps.gtfs.outcome == 'success'
+        continue-on-error: true
         run: python3 scripts/build_stations.py /tmp/gtfs/rv /tmp/gtfs/fv
 
       - name: Commit updated data
@@ -71,4 +78,10 @@ jobs:
             git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
             sleep 10
           done
+          exit 1
+
+      - name: Fail if a step failed
+        if: steps.osm.outcome != 'success' || steps.pois.outcome != 'success' || steps.lines.outcome != 'success' || steps.gtfs.outcome != 'success' || steps.stations.outcome != 'success'
+        run: |
+          echo "osm=${{ steps.osm.outcome }} pois=${{ steps.pois.outcome }} lines=${{ steps.lines.outcome }} gtfs=${{ steps.gtfs.outcome }} stations=${{ steps.stations.outcome }}"
           exit 1

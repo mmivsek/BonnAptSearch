@@ -22,7 +22,7 @@ import urllib.parse
 import urllib.request
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-BBOX = "50.62,6.98,50.83,7.25"  # south,west,north,east: Bonn + surroundings
+BBOX = "50.62,6.78,51.09,7.25"  # south,west,north,east: Bonn + Köln and surroundings
 ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",

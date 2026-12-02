@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build data/lines_rail.json and data/lines_bus.json: public-transport lines
-(train, S-Bahn, Stadtbahn/tram, bus) around Bonn with their route geometry and
+(train, S-Bahn, Stadtbahn/tram, bus) around Bonn and Köln with their route geometry and
 stops, from OpenStreetMap route relations.
 
 Usage: python3 scripts/build_lines.py <extract.osm.pbf>      (pip install osmium)
@@ -14,9 +14,10 @@ import sys
 import osmium
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-# Lines are kept if they touch the core box, and drawn within the wider box.
-CORE = (50.64, 7.02, 50.80, 7.22)      # south, west, north, east (Bonn)
-CLIP = (50.55, 6.90, 50.90, 7.35)
+# Lines are kept if they touch a core box, and drawn within the wider box.
+CORES = {"bonn": (50.64, 7.02, 50.80, 7.22),   # south, west, north, east
+         "koeln": (50.83, 6.80, 51.08, 7.16)}
+CLIP = (50.55, 6.70, 51.15, 7.35)
 MODES = {"train": "train", "light_rail": "tram", "tram": "tram", "subway": "tram", "bus": "bus", "trolleybus": "bus"}
 DEFAULT_COLOUR = {"train": "#12355e", "tram": "#c4121a", "bus": "#7a5c00"}
 SIMPLIFY = 0.00006  # degrees (~5 m)
@@ -144,14 +145,27 @@ def main(pbf):
     geo.apply_file(pbf, locations=True)
     print(f"{len(rel.rels)} route relations, {len(geo.ways)} ways, {len(geo.nodes)} stop nodes")
 
-    # Group route variants (both directions, branches) by mode + ref.
-    groups = collections.OrderedDict()
+    # Group route variants (both directions, branches) by mode + ref. Bonn and Köln reuse some
+    # line numbers, so variants that share a ref but serve different cities become separate lines;
+    # variants that overlap (Stadtbahn 16/18 runs through both cities) stay one line.
+    tagged = []
     for r in rel.rels:
         pts = [p for w in r["ways"] for p in geo.ways.get(w, [])]
-        if not any(inside(CORE, *p) for p in pts):
-            continue
-        key = (r["mode"], r["ref"].strip())
-        g = groups.setdefault(key, {"mode": r["mode"], "ref": r["ref"].strip(), "names": [], "ways": set(),
+        regions = {k for k, box in CORES.items() if any(inside(box, *p) for p in pts[::3] + pts[-1:])}
+        if regions:
+            tagged.append((r, regions))
+    clusters = collections.defaultdict(list)  # (mode, ref) -> [region sets]
+    for r, regions in tagged:
+        cl = clusters[(r["mode"], r["ref"].strip())]
+        hits = [c for c in cl if c & regions]
+        merged = set(regions).union(*hits)
+        cl[:] = [c for c in cl if not (c & regions)] + [merged]
+    groups = collections.OrderedDict()
+    for r, regions in tagged:
+        mode, ref = r["mode"], r["ref"].strip()
+        region = "+".join(sorted(next(c for c in clusters[(mode, ref)] if c & regions)))
+        key = (mode, ref, region)
+        g = groups.setdefault(key, {"mode": mode, "ref": ref, "region": region, "names": [], "ways": set(),
                                     "stops": collections.OrderedDict(), "colour": "", "operator": r["operator"],
                                     "osm": []})
         g["names"].append(r["name"] or f'{r["from"]} → {r["to"]}')
@@ -164,8 +178,9 @@ def main(pbf):
                 # one marker per stop name (stop positions and platforms collapse)
                 g["stops"].setdefault(n[2], (n[0], n[1]))
 
+    refs = collections.Counter((m, ref) for m, ref, _ in groups)
     out = {"rail": [], "bus": []}
-    for (mode, ref), g in groups.items():
+    for (mode, ref, region), g in groups.items():
         segs = []
         for w in g["ways"]:
             pts = [p for p in geo.ways.get(w, []) if inside(CLIP, *p)]
@@ -176,7 +191,8 @@ def main(pbf):
             continue
         names = sorted(set(g["names"]), key=len)
         line = {
-            "id": f"{mode}:{ref}", "mode": mode, "ref": ref, "name": names[0] if names else ref,
+            "id": f"{mode}:{ref}" + (f":{region}" if refs[(mode, ref)] > 1 else ""),
+            "mode": mode, "ref": ref, "region": region, "name": names[0] if names else ref,
             "variants": names[:4],
             "colour": g["colour"] or DEFAULT_COLOUR[mode], "operator": g["operator"],
             "stops": [[lat, lon, name] for name, (lat, lon) in g["stops"].items()],

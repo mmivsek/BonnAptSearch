@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Build data/stations.json: rail stations around Bonn and their *direct*
-(no-transfer) train connections to Köln, Düsseldorf and the airport.
+"""Build data/stations.json: rail stations around Bonn and Köln and their *direct*
+(no-transfer) train connections to Köln, Bonn, Düsseldorf and the airport.
 
 Inputs are the free German GTFS feeds from gtfs.de (data by DELFI e.V., CC BY 4.0):
   regional rail  https://download.gtfs.de/germany/rv_free/latest.zip
@@ -10,7 +10,7 @@ Usage:
   python3 scripts/build_stations.py <gtfs-dir> [<gtfs-dir> ...] [--day YYYYMMDD]
 
 Without --day the script picks, per feed, the Tuesday on which the most trains
-serve the Bonn area. Feeds often begin during temporary construction closures
+serve the Bonn/Köln area. Feeds often begin during temporary construction closures
 (e.g. the right-bank Rhine line), so "busiest local Tuesday" is a good proxy
 for the normal timetable.
 """
@@ -24,12 +24,13 @@ import os
 import sys
 
 DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
-BBOX = (50.62, 6.98, 50.83, 7.25)  # Bonn + Siegburg/Troisdorf/Königswinter (lat, lon, lat, lon)
+BBOX = (50.62, 6.78, 51.09, 7.25)  # Bonn + Köln and the towns around them (lat, lon, lat, lon)
 TARGETS = {
     "koeln": ("Köln Hbf", {"Köln Hbf"}),
     "koeln_deutz": ("Köln Messe/Deutz", {"Köln Messe/Deutz Bf", "Köln Messe/Deutz"}),
     "duesseldorf": ("Düsseldorf Hbf", {"Düsseldorf Hbf"}),
     "airport": ("Köln/Bonn Flughafen", {"Köln/Bonn Flughafen"}),
+    "bonn": ("Bonn Hbf", {"Bonn Hbf"}),
 }
 RAIL_TYPES = {"0", "1", "2"} | {str(t) for t in range(100, 120)} | {str(t) for t in range(400, 420)}
 
@@ -58,7 +59,7 @@ def dist_m(a, b):
 def clean(name):
     for suf in (" Bf", " Bahnhof", " (S)"):
         name = name.replace(suf, "")
-    return name.replace("Bonn-", "Bonn ").strip()
+    return name.replace("Bonn-", "Bonn ").replace("Köln-", "Köln ").strip()
 
 
 # Long-distance trains (not covered by the Deutschlandticket).
@@ -103,8 +104,8 @@ def process(feed):
                 target_of[p] = key
         pr = stops[p]
         lat, lon = float(pr["stop_lat"]), float(pr["stop_lon"])
-        if BBOX[0] <= lat <= BBOX[2] and BBOX[1] <= lon <= BBOX[3] and p not in target_of:
-            local[p] = (pr["stop_name"], lat, lon)
+        if BBOX[0] <= lat <= BBOX[2] and BBOX[1] <= lon <= BBOX[3]:
+            local[p] = (pr["stop_name"], lat, lon)  # targets in the area (Köln Hbf, Bonn Hbf) are stations too
 
     routes = {r["route_id"]: r for r in rows("routes.txt")}
     trips = list(rows("trips.txt"))
@@ -168,7 +169,7 @@ def process(feed):
             st["days"].add(day.isoformat())
             st["departures"] += 1
             st["lines"].add(line)
-            seen = set()
+            seen = {target_of.get(p)}  # no "direct trains to itself"
             for _, q, _, arr, _, drop in seq[i + 1:]:
                 k = target_of.get(q)
                 if not k or k in seen or drop == "1":
@@ -206,7 +207,7 @@ def process(feed):
                 if pick == "1":
                     continue
                 if p in local and key in ("sat", "sun"):
-                    seen = set()
+                    seen = {target_of.get(p)}
                     for _, q, _, _, _, drop in seq[i + 1:]:
                         k = target_of.get(q)
                         if k and k not in seen and drop != "1":
@@ -218,7 +219,7 @@ def process(feed):
                 if k:
                     seen = set()
                     for _, q, _, arr, _, drop in seq[i + 1:]:
-                        if q in local and q not in seen and drop != "1":
+                        if q in local and q not in seen and drop != "1" and target_of.get(q) != k:
                             seen.add(q)
                             b = station_for(*local[q])["back"][key][k]
                             b["trips"] += 1
