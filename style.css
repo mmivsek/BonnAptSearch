@@ -222,3 +222,15 @@ ol.steps li { margin-bottom: 4px; }
 .check.subcheck { color: var(--muted); font-size: 12px; margin-top: 4px; }
 .wrap { flex-wrap: wrap; }
 #paste-text { font-size: 13px; }
+
+/* commute journey: tap the fact to draw it on the map */
+.fact[data-route][role="button"] { cursor: pointer; border-radius: 8px; }
+.fact[data-route][role="button"]:hover { background: var(--accent-soft); }
+.fact[data-route][role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.route-btn { margin: 6px 0 2px; }
+.journey { list-style: none; margin: 6px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); }
+.journey li { margin: 0 0 4px; line-height: 1.45; }
+.journey li.walk { color: var(--muted); }
+.journey .pill { margin-right: 2px; }
+.leaflet-tooltip.route-label { font-size: 12px; font-weight: 600; padding: 2px 6px; background: var(--panel); color: var(--text); border-color: var(--line); box-shadow: var(--shadow); }
+

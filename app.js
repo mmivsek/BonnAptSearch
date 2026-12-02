@@ -17,7 +17,7 @@ const CFG = {
   valhalla: "https://valhalla1.openstreetmap.de",
   transitous: "https://api.transitous.org/api/v5/plan",
   overpass: ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"],
-  analysisVersion: 8,
+  analysisVersion: 9,
 };
 
 // Two search areas. Apartments are judged by the region they are in: in Bonn the key station is
@@ -133,6 +133,36 @@ function nextWeekdayISO(hhmm, weekday = 2) {
 }
 // GTFS times can exceed 24:00 ("25:10" = 01:10 the next morning)
 const gtfsTime = (t) => { if (!t) return "–"; const [h, m] = t.split(":").map(Number); return `${String(h % 24).padStart(2, "0")}:${String(m).padStart(2, "0")}`; };
+// Encoded polyline (Google format) with the given precision → [[lat, lon], …]
+function decodePolyline(str, precision = 6) {
+  const f = 10 ** precision, out = [];
+  let i = 0, lat = 0, lon = 0;
+  while (i < str.length) {
+    for (const k of [0, 1]) {
+      let shift = 0, res = 0, b;
+      do { b = str.charCodeAt(i++) - 63; res |= (b & 31) << shift; shift += 5; } while (b >= 32);
+      const d = res & 1 ? ~(res >> 1) : res >> 1;
+      if (k === 0) lat += d; else lon += d;
+    }
+    out.push([+(lat / f).toFixed(5), +(lon / f).toFixed(5)]);
+  }
+  return out;
+}
+// Douglas-Peucker, to keep stored routes small
+function simplifyLine(pts, tol = 0.00004) {
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop();
+    const [y1, x1] = pts[a], [y2, x2] = pts[b];
+    const dx = x2 - x1, dy = y2 - y1, n = Math.hypot(dx, dy) || 1e-12;
+    let best = 0, idx = -1;
+    for (let i = a + 1; i < b; i++) { const d = Math.abs(dy * (pts[i][1] - x1) - dx * (pts[i][0] - y1)) / n; if (d > best) { best = d; idx = i; } }
+    if (idx >= 0 && best > tol) { keep[idx] = 1; stack.push([a, idx], [idx, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
 const hhmmBerlin = (iso) => new Date(iso).toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" });
 
 // ---------- state ----------
@@ -173,6 +203,10 @@ map.attributionControl.addAttribution('Routing <a href="https://valhalla1.openst
 const layers = {};
 const isoLayer = L.layerGroup().addTo(map);
 const highlightLayer = L.layerGroup().addTo(map);
+map.createPane("route");
+map.getPane("route").style.zIndex = 450; // above lines and walking areas, below markers
+const routeLayer = L.layerGroup().addTo(map);
+let routeShownFor = null; // apartment id whose commute is drawn
 const aptLayer = L.layerGroup().addTo(map);
 let workMarker = null;
 
@@ -1138,7 +1172,15 @@ async function analyze(apt) {
       const it = its.filter((x) => x.duration <= fastest + 300).reduce((a, b) => (new Date(b.startTime) > new Date(a.startTime) ? b : a));
       res.commute.transit = {
         sec: it.duration, transfers: it.transfers, dep: hhmmBerlin(it.startTime), arr: hhmmBerlin(it.endTime),
-        legs: it.legs.map((l) => ({ mode: l.mode, line: l.displayName || l.routeShortName || "", from: l.from?.name, to: l.to?.name, sec: l.duration })),
+        legs: it.legs.map((l) => ({
+          mode: l.mode, line: l.displayName || l.routeShortName || "", ref: l.routeShortName || "", headsign: l.headsign || "",
+          color: l.routeColor ? `#${l.routeColor}` : null, from: l.from?.name, to: l.to?.name, sec: l.duration,
+          dep: hhmmBerlin(l.startTime), arr: hhmmBerlin(l.endTime), dist: l.distance,
+          track: l.from?.track || l.from?.scheduledTrack || "",
+          fromPt: l.from && [l.from.lat, l.from.lon], toPt: l.to && [l.to.lat, l.to.lon],
+          stops: (l.intermediateStops || []).map((x) => [+x.lat.toFixed(5), +x.lon.toFixed(5), x.name]),
+          geom: l.legGeometry?.points ? simplifyLine(decodePolyline(l.legGeometry.points, l.legGeometry.precision || 6)) : null,
+        })),
       };
     }
     if (d.direct?.length) res.commute.walkDirect = d.direct[0].duration;
@@ -1232,19 +1274,78 @@ function renderApts() {
   });
 }
 
-$("#detail").addEventListener("click", (e) => { if (e.target.closest(".close-detail")) deselectApt(); });
+$("#detail").addEventListener("click", (e) => {
+  if (e.target.closest(".close-detail")) deselectApt();
+  else if (e.target.closest('[data-route]') && !e.target.closest(".pill") && !e.target.closest("a")) toggleRoute();
+});
+$("#detail").addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches('[data-route][role="button"]')) { e.preventDefault(); toggleRoute(); }
+});
+// Draw / hide the commute of the selected apartment on the map.
+function toggleRoute(force) {
+  const a = apts.find((x) => x.id === selectedId);
+  const t = a?.analysis?.commute?.transit;
+  const show = force ?? routeShownFor !== a?.id;
+  routeLayer.clearLayers();
+  routeShownFor = null;
+  if (a && t && show) {
+    drawRoute(a, t);
+    routeShownFor = a.id;
+  }
+  if (a) renderDetail(a, false);
+}
+function drawRoute(a, t) {
+  const pts = [];
+  const walkColor = cssVar("--text") || "#333";
+  const transit = t.legs.filter((l) => l.mode !== "WALK");
+  let side = 0; // alternate label sides so nearby stops don't overlap
+  for (const l of t.legs) {
+    const g = l.geom || (l.fromPt && l.toPt ? [l.fromPt, l.toPt] : null);
+    if (!g) continue;
+    pts.push(...g);
+    if (l.mode === "WALK") {
+      L.polyline(g, { pane: "route", color: walkColor, weight: 4, opacity: 0.8, dashArray: "1 8", lineCap: "round", interactive: false }).addTo(routeLayer);
+      continue;
+    }
+    const col = l.color || "#1f5fbf";
+    L.polyline(g, { pane: "route", color: "#fff", weight: 9, opacity: 0.95, interactive: false }).addTo(routeLayer);
+    L.polyline(g, { pane: "route", color: col, weight: 5.5, opacity: 1 })
+      .bindTooltip(`${esc(l.ref || l.line)} ${esc(l.from)} → ${esc(l.to)}`, { sticky: true }).addTo(routeLayer);
+    for (const [la, lo, nm] of l.stops || []) {
+      L.circleMarker([la, lo], { pane: "route", radius: 3.5, color: col, weight: 2, fillColor: "#fff", fillOpacity: 1 })
+        .bindTooltip(esc(nm), { direction: "top" }).addTo(routeLayer);
+    }
+    // where you get on and off
+    // where you get on, and where you finally get off (a change is labelled by the next boarding)
+    const board = (pt, label) => {
+      const right = side++ % 2 === 0;
+      L.circleMarker(pt, { pane: "route", radius: 6.5, color: col, weight: 3, fillColor: "#fff", fillOpacity: 1 })
+        .bindTooltip(label, { permanent: true, direction: right ? "right" : "left", offset: [right ? 8 : -8, 0], className: "route-label" }).addTo(routeLayer);
+    };
+    if (l.fromPt) board(l.fromPt, `${esc(l.dep)} ${esc(l.ref || l.line)} ${esc(l.from)}${l.track ? ` · Gl. ${esc(l.track)}` : ""}`);
+    if (l.toPt && l === transit[transit.length - 1]) board(l.toPt, `${esc(l.arr)} off at ${esc(l.to)}`);
+    else if (l.toPt) L.circleMarker(l.toPt, { pane: "route", radius: 5, color: col, weight: 3, fillColor: "#fff", fillOpacity: 1 }).bindTooltip(`${esc(l.arr)} ${esc(l.to)}`, { direction: "top" }).addTo(routeLayer);
+  }
+  if (pts.length) {
+    const phone = matchMedia("(max-width: 760px)").matches;
+    map.fitBounds(L.latLngBounds(pts), { padding: phone ? [24, 24] : [60, 60], maxZoom: 16 });
+  }
+}
 // Clicking the selected apartment again hides its walking areas and details.
 function toggleApt(id) {
   if (id === selectedId) deselectApt(); else selectApt(id);
 }
 function deselectApt() {
   selectedId = null;
+  routeLayer.clearLayers();
+  routeShownFor = null;
   isoLayer.clearLayers();
   highlightLayer.clearLayers();
   $("#detail").hidden = true;
   renderApts();
 }
 async function selectApt(id, opts = {}) {
+  if (routeShownFor && routeShownFor !== id) { routeLayer.clearLayers(); routeShownFor = null; }
   selectedId = id;
   const a = apts.find((x) => x.id === id);
   if (!a) return;
@@ -1306,8 +1407,8 @@ function drawAnalysis(a) {
 }
 $("#iso-toggle").addEventListener("change", () => { const a = apts.find((x) => x.id === selectedId); if (a) drawAnalysis(a); });
 
-function fact(icon, what, val, cls, sub) {
-  return `<li class="fact"><span class="ico">${icon}</span><span class="what">${what}</span><span class="val ${cls || ""}">${val}</span>${sub ? `<span class="sub2">${sub}</span>` : ""}</li>`;
+function fact(icon, what, val, cls, sub, attrs = "") {
+  return `<li class="fact"${attrs}><span class="ico">${icon}</span><span class="what">${what}</span><span class="val ${cls || ""}">${val}</span>${sub ? `<span class="sub2">${sub}</span>` : ""}</li>`;
 }
 function renderDetail(a, loading) {
   const el = $("#detail");
@@ -1378,9 +1479,16 @@ function renderDetail(a, loading) {
   const c = an.commute || {};
   const t = c.transit;
   if (t) {
-    const legs = t.legs.filter((l) => l.mode !== "WALK").map((l) => `<span class="pill clickable" data-ref="${esc(l.line)}" data-mode="${esc(l.mode)}" title="Show this line on the map">${esc(l.line || l.mode)}</span> ${esc(l.from)} → ${esc(l.to)}`).join("<br>");
+    const shown = routeShownFor === a.id;
+    const pill = (l) => `<span class="pill clickable" data-ref="${esc(l.ref || l.line)}" data-mode="${esc(l.mode)}" title="Show the whole line on the map"${l.color ? ` style="background:${esc(l.color)};color:${textOn(l.color)}"` : ""}>${esc(l.ref || l.line || l.mode)}</span>`;
+    const steps = t.legs.map((l) => (l.mode === "WALK"
+      ? `<li class="walk">${esc(l.dep)} 🚶 walk ${fmtMin(l.sec)}${l.dist ? ` (${fmtDist(l.dist)})` : ""} → ${esc(l.to === "END" ? settings.workName : l.to)}</li>`
+      : `<li>${esc(l.dep)} ${pill(l)} ${esc(l.from)}${l.track ? ` <span class="muted">(Gl. ${esc(l.track)})</span>` : ""} → ${esc(l.to)} <span class="muted">· ${fmtMin(l.sec)}${l.stops?.length ? `, ${l.stops.length} stop${l.stops.length === 1 ? "" : "s"}` : ""}${l.headsign ? `, towards ${esc(l.headsign)}` : ""}</span></li>`)).join("");
+    const hasGeom = t.legs.some((l) => l.geom || l.fromPt);
     f.push(fact("💼", `To ${esc(settings.workName)} (public transport)`, fmtMin(t.sec), grade(t.sec / 60, 15, 50),
-      `Leave ${t.dep}, arrive ${t.arr} · ${t.transfers} transfer${t.transfers === 1 ? "" : "s"}${legs ? "<br>" + legs : " · walking only"}`));
+      `Leave ${t.dep}, arrive ${t.arr} · ${t.transfers} transfer${t.transfers === 1 ? "" : "s"}
+      ${hasGeom ? `<br><button type="button" class="btn small ${shown ? "primary" : "ghost"} route-btn">${shown ? "Hide route" : "🗺️ Show route on map"}</button>` : ""}
+      <ol class="journey">${steps}</ol>`, ` data-route="1" title="${hasGeom ? "Tap to show the journey on the map" : ""}"${hasGeom ? ' role="button" tabindex="0"' : ""}`));
   }
   if (c.bike) f.push(fact("🚲", "By bike", fmtMin(c.bike.sec), grade(c.bike.sec / 60, 10, 30), `${c.bike.km.toFixed(1)} km`));
   if (c.walk) f.push(fact("🚶", "On foot", fmtMin(c.walk.sec), grade(c.walk.sec / 60, 15, 45), `${c.walk.km.toFixed(1)} km`));
@@ -1408,7 +1516,7 @@ function renderDetail(a, loading) {
     <p class="small muted">Commute for ${esc(c.date || "")} (Tue), arriving by ${esc(settings.arrive)}.</p>`;
   $("#edit-apt").onclick = () => openAptDialog(a);
   el.querySelectorAll(".pill.clickable").forEach((p) => { p.onclick = () => highlightByRef(p.dataset.ref, p.dataset.mode); });
-  $("#reanalyze").onclick = () => { a.analysis = null; selectApt(a.id); };
+  $("#reanalyze").onclick = () => { a.analysis = null; routeLayer.clearLayers(); routeShownFor = null; selectApt(a.id); };
 }
 
 // ---------- compare ----------
