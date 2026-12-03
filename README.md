@@ -18,7 +18,7 @@ A web map for apartment hunting in Bonn and Köln. Add an apartment and see what
 **Map** (the *Layers* button on the map)
 - *Light map* (faded colours, so the markers stand out) or the full-colour *Detailed map*
 - Places: discounters (filter by chain), gyms (studios hidden by default, filter by known price / max price), train stations, supermarkets, Stadtbahn stops, pharmacies, bakeries, family doctors, parks, Packstation & post, kiosks
-- Transport lines: trains/S-Bahn/Stadtbahn and buses; tap a line to highlight it with its stops
+- Transport lines: trains/S-Bahn/Stadtbahn and buses; tap a line to highlight it with its stops; a bar on the map shows which line it is, and *✕ Back*, Esc or a tap on an empty spot ends it
 - Neighbourhood heatmap: Bonn and Köln coloured by your priorities, to see which districts to search in
 - Bonn / Köln buttons on the map jump between the two cities; address search prefers the city you are looking at
 

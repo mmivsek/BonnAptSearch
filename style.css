@@ -317,3 +317,11 @@ details > summary:hover { color: var(--text); }
 .lp-sec .check input, .lp-sec .check .dot { margin-top: 3px; }
 .marker-apt.preview { background: var(--panel); color: var(--accent); border: 2px dashed var(--accent); }
 .marker-apt.preview.selected { background: #e0662b; color: #fff; border: 2px solid #fff; }
+/* bar on the map while a transport line is highlighted */
+.line-bar { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 1000; display: flex; align-items: center; gap: 8px;
+  background: var(--panel); color: var(--text); border-radius: 10px; box-shadow: var(--shadow); padding: 6px 6px 6px 10px; max-width: calc(100% - 24px); font-size: 13px; }
+.line-bar[hidden] { display: none; }
+.line-bar .line-chip { cursor: default; flex: none; }
+.line-bar .lb-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.line-bar .btn { flex: none; }
+@media (max-width: 760px) { .line-bar { bottom: 26px; gap: 6px; } .line-bar .lb-zoom { display: none; } }

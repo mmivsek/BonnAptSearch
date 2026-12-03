@@ -549,7 +549,7 @@ function renderLineChips() {
       ${l.stops.length ? `<details class="stops"><summary>${l.stops.length} stops</summary>${l.stops.map((s) => esc(s[2])).join(" · ")}</details>` : ""}
       <div class="small" style="margin-top:4px"><a href="https://www.openstreetmap.org/relation/${l.osm[0]}" target="_blank" rel="noopener">OSM</a></div>`;
     $("#line-zoom").onclick = () => zoomToLine(l);
-    $("#line-clear").onclick = () => highlightLine(null);
+    $("#line-clear").onclick = () => clearLine(true);
   }
 }
 $("#lines-block").addEventListener("click", (e) => {
@@ -559,13 +559,43 @@ $("#lines-block").addEventListener("click", (e) => {
 function zoomToLine(l) {
   map.fitBounds(L.latLngBounds(l.segs.flat()).pad(0.05), { maxZoom: 15 });
 }
+// While a line is highlighted, a bar on the map says which one and offers the way back
+// (also Esc, or a tap on an empty spot of the map). Back returns to the view from before the zoom.
+let viewBeforeLine = null;
+const lineBar = L.DomUtil.create("div", "line-bar", map.getContainer());
+lineBar.hidden = true;
+L.DomEvent.disableClickPropagation(lineBar);
+L.DomEvent.disableScrollPropagation(lineBar);
+lineBar.addEventListener("click", (e) => {
+  const l = allLines().find((x) => x.id === activeLine);
+  if (e.target.closest(".lb-back")) clearLine(true);
+  else if (e.target.closest(".lb-zoom") && l) zoomToLine(l);
+});
+function renderLineBar() {
+  const l = allLines().find((x) => x.id === activeLine);
+  lineBar.hidden = !l;
+  if (!l) return;
+  lineBar.innerHTML = `${chipHTML(l).replace("<button", '<span').replace("</button>", "</span>")}
+    <span class="lb-name">${MODE_LABEL[l.mode]} ${esc(l.ref)}${l.stops.length ? ` <span class="muted">· ${l.stops.length} stops</span>` : ""}</span>
+    <button type="button" class="btn small ghost lb-zoom" title="Show the whole line">Whole line</button>
+    <button type="button" class="btn small primary lb-back" title="Stop highlighting this line (Esc)">✕ Back</button>`;
+}
 function highlightLine(id, zoom = false) {
+  if (id && zoom && !activeLine) viewBeforeLine = { center: map.getCenter(), zoom: map.getZoom() };
+  if (!id) viewBeforeLine = null;
   activeLine = id;
   renderLines();
+  renderLineBar();
   const l = allLines().find((x) => x.id === id);
   if (l && zoom) zoomToLine(l);
   if (l && !$("#layer-panel").hidden) $("#line-info").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
+function clearLine(restoreView) {
+  const v = viewBeforeLine;
+  highlightLine(null);
+  if (restoreView && v) map.setView(v.center, v.zoom);
+}
+map.on("click", () => { if (activeLine && !picking) clearLine(false); });
 // Highlight a line by its public name, e.g. from a journey leg ("611", "RB30", "16").
 async function highlightByRef(ref, mode) {
   await Promise.all([loadLines("rail"), loadLines("bus")]);
@@ -598,7 +628,7 @@ for (const kind of ["rail", "bus"]) {
     linesOn = { ...linesOn, hideLongDistance: cb.checked };
     store.set("linesOn", linesOn);
     const act = allLines().find((l) => l.id === activeLine);
-    if (act && !lineVisible(act)) activeLine = null;
+    if (act && !lineVisible(act)) { activeLine = null; viewBeforeLine = null; renderLineBar(); }
     renderLines();
     // stations, commute, score and heatmap follow the same setting
     applyTrainMode();
@@ -734,7 +764,7 @@ async function renderHeat() {
   }
 }
 map.on("click", (ev) => {
-  if (picking || !map.hasLayer(heatLayer) || !heatGrid) return;
+  if (picking || activeLine || !map.hasLayer(heatLayer) || !heatGrid) return; // with a line highlighted, a tap only clears it
   const g = heatGrid;
   const cell = heatCells.get(`${Math.floor((ev.latlng.lat - g.s) / g.dLat)},${Math.floor((ev.latlng.lng - g.w) / g.dLon)}`);
   if (!cell) return;
@@ -967,6 +997,7 @@ function setPicking(on) {
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || document.querySelector("dialog[open]") || !$("#menu").hidden) return;
   if (picking) setPicking(false);
+  else if (activeLine) clearLine(true);
   else if (selectedId) deselectApt();
 });
 map.on("click", async (e) => {
