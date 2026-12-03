@@ -315,3 +315,5 @@ details > summary:hover { color: var(--text); }
 :root[data-theme="dark"] .calm .base-tiles { filter: invert(1) hue-rotate(180deg) grayscale(.8) brightness(.95) contrast(.85); }
 .lp-sec .check { align-items: flex-start; }
 .lp-sec .check input, .lp-sec .check .dot { margin-top: 3px; }
+.marker-apt.preview { background: var(--panel); color: var(--accent); border: 2px dashed var(--accent); }
+.marker-apt.preview.selected { background: #e0662b; color: #fff; border: 2px solid #fff; }

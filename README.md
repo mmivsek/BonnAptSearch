@@ -4,6 +4,8 @@ A web map for apartment hunting in Bonn and Köln. Add an apartment and see what
 
 ## Features
 
+**Look up an address** without saving it: search it (or click the map) and you get the same analysis as for an apartment (commute, walking distances, score, typical rent in the area) with a dashed "?" pin. *＋ Save as apartment* keeps it (add rent, m² etc. in the form); closing it forgets it.
+
 **Per apartment** (tap it in the list or on the map; *← All apartments* goes back)
 - Commute and rent first, then the nearby places as tiles; tap a tile to see that place on the map next to the apartment
 - Walking areas (5 / 10 / 15 min) and real walking times to the nearest discounter, gym (with approx. price), train station with direct trains to the other city (Bonn → Köln, Köln → Bonn Hbf) and Düsseldorf, Stadtbahn stop, supermarket and pharmacy

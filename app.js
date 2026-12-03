@@ -170,6 +170,11 @@ let settings = { ...DEFAULT_SETTINGS, ...store.get("settings", {}) };
 settings.weights = { ...DEFAULT_SETTINGS.weights, ...(settings.weights || {}) };
 let apts = store.get("apartments", []);
 let selectedId = null;
+// An address you only look at: analysed like an apartment but not saved (id PREVIEW, never in `apts`).
+const PREVIEW = "preview";
+let preview = null;
+const getApt = (id) => (id === PREVIEW ? preview : apts.find((x) => x.id === id));
+const curApt = () => (selectedId ? getApt(selectedId) : null);
 let picking = false;
 const DATA = { pois: {}, stations: [], gymPrices: [], poisMeta: null, stationsMeta: null };
 
@@ -571,7 +576,7 @@ async function highlightByRef(ref, mode) {
   let hits = allLines().filter((l) => norm(l.ref) === r && want.includes(l.mode));
   if (!hits.length) hits = allLines().filter((l) => norm(l.ref) === r);
   // Bonn and Köln reuse line numbers: take the one closest to the selected apartment
-  const a = apts.find((x) => x.id === selectedId);
+  const a = curApt();
   const dist = (l) => (a ? Math.min(...l.segs.flat().filter((_, i) => i % 10 === 0).map(([la, lo]) => flatDist(a.lat, a.lon, la, lo))) : 0);
   const hit = hits.length > 1 ? hits.reduce((x, y) => (dist(y) < dist(x) ? y : x)) : hits[0];
   if (hit) highlightLine(hit.id, true); else toast(`Line ${ref} not found in map data.`);
@@ -939,7 +944,17 @@ function chooseSuggestion(i) {
     importListing({ ...d, addr: l.full, lat, lon, approx: false });
     return;
   }
-  openAptDialog({ addr: l.full, lat, lon, label: l.l1 });
+  showPreview({ addr: l.full, lat, lon, label: l.l1 });
+}
+function showPreview(p) {
+  if (routeShownFor === PREVIEW) { routeLayer.clearLayers(); routeShownFor = null; }
+  preview = { ...p, id: PREVIEW };
+  selectApt(PREVIEW);
+}
+function savePreview() {
+  if (!preview) return;
+  const { addr, lat, lon, label, analysis } = preview;
+  openAptDialog({ addr, lat, lon, label, analysis, fromPreview: true });
 }
 
 $("#pick-on-map").addEventListener("click", () => setPicking(!picking));
@@ -963,7 +978,7 @@ map.on("click", async (e) => {
     const d = await getJSON(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&lang=de`);
     if (d.features?.[0]) { const l = photonLabel(d.features[0]); addr = l.full; label = l.l1 || label; }
   } catch { /* keep coordinates */ }
-  openAptDialog({ addr, lat, lon: lng, label });
+  showPreview({ addr, lat, lon: lng, label });
 });
 
 // ---------- import a listing: pasted text (B) or "#add?…" magic link (A) ----------
@@ -1095,7 +1110,7 @@ let editing = null;
 function openAptDialog(apt) {
   editing = apt;
   const f = $("#apt-form");
-  $("#apt-dialog-title").textContent = apt.id ? "Edit apartment" : "New apartment";
+  $("#apt-dialog-title").textContent = apt.id ? "Edit apartment" : apt.fromPreview ? "Save apartment" : "New apartment";
   $("#apt-dialog-addr").textContent = apt.addr;
   for (const k of ["label", "coldRent", "rent", "size", "rooms", "available", "url", "notes"]) f.elements[k].value = apt[k] ?? "";
   $("#apt-delete").hidden = !apt.id;
@@ -1112,12 +1127,15 @@ $("#apt-dialog").addEventListener("close", () => {
   } else {
     const a = { id: Math.random().toString(36).slice(2, 10), addr: editing.addr, lat: editing.lat, lon: editing.lon, approx: !!editing.approx, ...vals, createdAt: Date.now(), updatedAt: Date.now() };
     if (store.get("myName", "")) a.by = store.get("myName", "");
+    if (editing.analysis) a.analysis = editing.analysis; // a looked-up address keeps its analysis
+    if (editing.fromPreview) { preview = null; if (routeShownFor === PREVIEW) routeShownFor = a.id; }
     apts.push(a);
     selectedId = a.id;
   }
+  const keepView = !!editing.fromPreview;
   saveApts();
   renderApts();
-  if (selectedId) selectApt(selectedId);
+  if (selectedId) selectApt(selectedId, { keepView });
 });
 $("#apt-delete").addEventListener("click", () => {
   if (!editing?.id || !confirm(`Delete “${editing.label}”?`)) return;
@@ -1338,10 +1356,18 @@ function renderApts() {
       zIndexOffset: a.id === selectedId ? 2000 : 1500,
     }).on("click", () => toggleApt(a.id)).bindTooltip(esc(a.label || a.addr), { direction: "top", offset: [0, -28] }).addTo(aptLayer);
   });
+  if (preview) {
+    L.marker([preview.lat, preview.lon], {
+      icon: L.divIcon({ className: "", html: `<div class="marker-apt preview${selectedId === PREVIEW ? " selected" : ""}"><span>?</span></div>`, iconSize: [30, 30], iconAnchor: [15, 30] }),
+      zIndexOffset: 2100,
+    }).on("click", () => toggleApt(PREVIEW)).bindTooltip(`${esc(preview.label || preview.addr)} · not saved`, { direction: "top", offset: [0, -28] }).addTo(aptLayer);
+  }
 }
 
 $("#detail").addEventListener("click", (e) => {
   if (e.target.closest(".close-detail")) deselectApt();
+  else if (e.target.closest("#save-preview")) savePreview();
+  else if (e.target.closest("#edit-apt")) { const a = curApt(); if (a) openAptDialog(a); }
   else if (e.target.closest(".pill, a, details")) return;
   else if (e.target.closest('[data-route][role="button"]')) toggleRoute();
   else if (e.target.closest(".near")) showNearby(e.target.closest(".near"));
@@ -1353,7 +1379,7 @@ $("#detail").addEventListener("keydown", (e) => {
 });
 // Draw / hide the commute of the selected apartment on the map.
 function toggleRoute(force) {
-  const a = apts.find((x) => x.id === selectedId);
+  const a = curApt();
   const t = a?.analysis?.commute?.transit;
   const show = force ?? routeShownFor !== a?.id;
   routeLayer.clearLayers();
@@ -1406,6 +1432,7 @@ function toggleApt(id) {
   if (id === selectedId) deselectApt(); else selectApt(id);
 }
 function deselectApt() {
+  if (selectedId === PREVIEW) preview = null; // closing a looked-up address forgets it
   selectedId = null;
   routeLayer.clearLayers();
   routeShownFor = null;
@@ -1418,8 +1445,9 @@ function deselectApt() {
 }
 async function selectApt(id, opts = {}) {
   if (routeShownFor && routeShownFor !== id) { routeLayer.clearLayers(); routeShownFor = null; }
+  if (id !== PREVIEW) preview = null; // one look-up at a time; opening a saved apartment drops it
   selectedId = id;
-  const a = apts.find((x) => x.id === id);
+  const a = getApt(id);
   if (!a) return;
   renderApts();
   const panel = $("#panel");
@@ -1430,7 +1458,7 @@ async function selectApt(id, opts = {}) {
     renderDetail(a, true);
     try {
       a.analysis = await analyze(a);
-      saveApts(false);
+      if (id !== PREVIEW) saveApts(false);
     } catch (e) {
       console.error(e);
       toast(`Analysis failed: ${e.message}`);
@@ -1478,7 +1506,7 @@ function drawAnalysis(a) {
     L.circleMarker([n.lat, n.lon], { radius: 13, color, weight: 2.5, fill: false, interactive: false }).addTo(highlightLayer);
   }
 }
-$("#iso-toggle").addEventListener("change", () => { const a = apts.find((x) => x.id === selectedId); if (a) drawAnalysis(a); });
+$("#iso-toggle").addEventListener("change", () => { const a = curApt(); if (a) drawAnalysis(a); });
 
 // One nearby place as a tile: tap to show it on the map next to the apartment.
 function tile(cat, label, p, sub = "") {
@@ -1496,11 +1524,12 @@ function renderDetail(a, loading) {
   const sc = scoreOf(an);
   const g = (q) => `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${q}`;
   const ext = (href, text) => `<a class="btn small ghost" href="${esc(href)}" target="_blank" rel="noopener">${text} ↗</a>`;
-  const head = `<div class="detail-nav"><button type="button" class="btn ghost small close-detail" title="Back to the list (Esc)">← All apartments</button></div>
+  const look = a.id === PREVIEW;
+  const head = `<div class="detail-nav"><button type="button" class="btn ghost small close-detail" title="${look ? "Close (Esc)" : "Back to the list (Esc)"}">${look && !apts.length ? "✕ Close" : "← All apartments"}</button></div>
     <div class="detail-head"><div class="detail-title"><h3>${esc(a.label || "Apartment")}</h3>
-      <div class="small muted">${esc(a.addr)}${a.approx ? ' · <span title="The listing did not give the street; distances are approximate.">≈ approximate location</span>' : ""}${a.by ? ` · added by ${esc(a.by)}` : ""}</div></div>
+      <div class="small muted">${esc(a.addr)}${a.approx ? ' · <span title="The listing did not give the street; distances are approximate.">≈ approximate location</span>' : ""}${a.by ? ` · added by ${esc(a.by)}` : ""}${look ? ' · <span class="tag">not saved</span>' : ""}</div></div>
       ${sc != null ? `<div class="big-score ${scoreClass(sc)}" title="Score 0–100: how well this place matches your priorities (⋯ → Settings → Importance)">${sc}<small>score</small></div>` : ""}</div>
-    <div class="detail-actions"><button class="btn small" id="edit-apt" type="button">Edit</button>${a.url ? ext(a.url, "Listing") : ""}${ext(`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${a.lat},${a.lon}`, "Street View")}</div>
+    <div class="detail-actions">${look ? '<button class="btn small primary" id="save-preview" type="button">＋ Save as apartment</button>' : '<button class="btn small" id="edit-apt" type="button">Edit</button>'}${a.url ? ext(a.url, "Listing") : ""}${ext(`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${a.lat},${a.lon}`, "Street View")}</div>
     ${a.notes ? `<p class="notes">${esc(a.notes)}</p>` : ""}`;
 
   // rent card
@@ -1518,6 +1547,11 @@ function renderDetail(a, loading) {
     }
     rent = `<div class="card"><div class="card-row"><span class="card-label">💶 Rent</span><span class="big">${a.rent ? `${eur(a.rent)} <small>warm</small>` : a.coldRent ? `${eur(a.coldRent)} <small>cold</small>` : "–"}</span></div>
       ${facts ? `<div class="small muted">${facts}</div>` : ""}${check}</div>`;
+  } else if (look && an) {
+    // no rent yet: show what is typical in the area instead
+    const t = rentCheck({ lat: a.lat, size: 1, coldRent: 1 }, an.area);
+    if (t) rent = `<div class="card"><div class="card-row"><span class="card-label">💶 Typical rent here</span><span class="big">${t.lo.toFixed(1)}${t.hi !== t.lo ? "–" + t.hi.toFixed(1) : ""} <small>€/m² cold</small></span></div>
+      <div class="small muted">${esc(t.areaName)} · so 60 m² ≈ ${Math.round(t.lo * 6) * 10}${t.hi !== t.lo ? "–" + Math.round(t.hi * 6) * 10 : ""} € cold</div></div>`;
   }
   if (loading || !an) {
     el.innerHTML = `${head}${rent}<p class="small muted"><span class="spinner"></span> Calculating walking areas, distances and commute…</p>`;
@@ -1600,13 +1634,12 @@ function renderDetail(a, loading) {
     ${tr.length ? `<details class="more-d"><summary>Trains: connections, last train home</summary><ul class="tr-list">${tr.join("")}</ul></details>` : ""}
     ${an.errors?.length ? `<p class="small" style="color:var(--bad)">${an.errors.map(esc).join("<br>")}</p>` : ""}
     <p class="small muted detail-foot">${anyEst ? "* straight-line estimate · " : ""}Commute on ${esc(c.date || "")} (Tue), arriving by ${esc(settings.arrive)} · <button class="linkish" id="reanalyze" type="button">Recalculate</button></p>`;
-  $("#edit-apt").onclick = () => openAptDialog(a);
   el.querySelectorAll(".pill.clickable").forEach((p) => { p.onclick = (e) => { e.stopPropagation(); highlightByRef(p.dataset.ref, p.dataset.mode); }; });
   $("#reanalyze").onclick = () => { a.analysis = null; routeLayer.clearLayers(); routeShownFor = null; selectApt(a.id); };
 }
 // Tap a nearby tile: show the apartment and that place together, with a ring around the place.
 function showNearby(tileEl) {
-  const a = apts.find((x) => x.id === selectedId);
+  const a = curApt();
   const lat = +tileEl.dataset.lat, lon = +tileEl.dataset.lon;
   if (!a || !lat) return;
   map.fitBounds(L.latLngBounds([[a.lat, a.lon], [lat, lon]]).pad(0.35), { maxZoom: 17 });
@@ -1773,11 +1806,11 @@ const Sync = {
         await this.gh(`/gists/${this.gistId}`, { method: "PATCH", body: JSON.stringify({ files: { [this.file]: { content: JSON.stringify(out) } } }) });
       }
       if (settingsChanged) drawWork();
-      if (selectedId && !apts.some((a) => a.id === selectedId)) { deselectApt(); }
+      if (selectedId && selectedId !== PREVIEW && !apts.some((a) => a.id === selectedId)) { deselectApt(); }
       if (aptsChanged || settingsChanged) {
         renderApts();
         analyzeRest();
-        const sel = apts.find((a) => a.id === selectedId);
+        const sel = curApt();
         if (sel && !$("#detail").hidden) renderDetail(sel, false);
       }
       // a first sync on a new device brings everything in: no toast for that
@@ -1966,7 +1999,7 @@ $("#panel-toggle").addEventListener("click", () => {
   renderApts();
   await loadLines("rail"); // also used to list the lines at the nearest Stadtbahn stop
   initLines();
-  if (selectedId) renderDetail(apts.find((x) => x.id === selectedId), false);
+  if (curApt()) renderDetail(curApt(), false);
   if (store.get("heatOn", false)) { $("#heat-toggle").checked = true; setHeat(true); }
   renderSyncBadge();
   Sync.run();
